@@ -4,36 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ＡＩ授業ハック　第2章　ハック一覧</title>
+<title>ＡＩ授業ハック　第2章　えらぶ一覧</title>
 <style>
-:root{--ink:#222;--sub:#666;--line:#ddd;--bg:#f6f5f2;--acc:#1f5f8b;--acc2:#e8f0f6;--add:#b8571d;--add2:#fbeee5}
+:root{--ink:#222;--sub:#666;--line:#ddd;--bg:#f6f5f2;--acc:#1f5f8b;--acc2:#e8f0f6;--add:#b8571d;--add2:#fbeee5;
+  --ok:#1d7a3e;--ok2:#e4f4e9;--hold:#a87600;--hold2:#fdf3d6;--no:#8a8a8a;--no2:#eeeeee}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6}
-header{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px 10px;position:sticky;top:0;z-index:5}
-h1{font-size:20px;margin:0 0 2px}
-.lead{color:var(--sub);font-size:13.5px;margin:0 0 10px}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+button{font-family:inherit}
+.trial{background:#eef6ee;border-bottom:1px solid #cfe3cf;padding:5px 20px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.trial.ro{background:#fff4c2;border-color:#e6d27a}
+.trial.err{background:#fde2e0;border-color:#f0b4ae}
+.trial .spin{display:none;width:12px;height:12px;border:2px solid #9bc59b;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+.trial.busy .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.trial button{font-size:12px;padding:1px 10px;border:1px solid #999;background:#fff;border-radius:999px;cursor:pointer}
+#kp{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+#kp.on{display:flex}
+#kp .box{background:#fff;border-radius:16px;padding:20px 22px;width:min(340px,100%);text-align:center}
+#kp h2{border:none;display:block;margin:0 0 4px;font-size:18px}
+#kp p{margin:0 0 12px;font-size:13px;color:var(--sub)}
+#dots{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+#dots i{width:16px;height:16px;border-radius:50%;border:2px solid #999}
+#dots i.f{background:#333;border-color:#333}
+#dots.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#pad{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center}
+#pad button{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:#f7f7f7;font-size:24px;cursor:pointer}
+#pad button.s{font-size:14px}
+#pad button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+#pad button:disabled{opacity:.4}
+#kpwho{display:none}
+#kpwho .w{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#kpwho .w button{font-size:17px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+#kpwho .w button:hover{border-color:var(--acc)}
+#kp .ro{margin-top:14px;font-size:13px;background:none;border:none;color:var(--acc);text-decoration:underline;cursor:pointer}
+.msg .del{border:none;background:none;color:#999;font-size:11.5px;cursor:pointer;padding:0 0 0 6px}
+.msg .del.arm{color:#c0392b}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px 8px;position:sticky;top:0;z-index:5}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+h1{font-size:20px;margin:0;flex:1;min-width:260px}
+.who{font-size:14px;display:flex;gap:6px;align-items:center}
+.who button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:14px}
+.who button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 採用のメーター */
+.meter{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;font-size:14px}
+.bar{width:min(320px,100%);height:14px;background:#eee;border-radius:7px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.bar.over i{background:#c0392b}
+.meter b{font-size:20px;color:var(--ok)}
+.meter .over b{color:#c0392b}
+.meter .m{color:var(--sub)}
+.meter .m span{font-weight:bold;color:var(--ink)}
+.meter .btn{border:1px solid var(--ok);color:var(--ok);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:14px}
+/* 使い方 */
+details.how{background:var(--acc2);border-radius:10px;padding:6px 14px;margin:8px 0;font-size:14px}
+details.how summary{cursor:pointer;color:var(--acc);font-weight:bold}
+details.how ol{margin:6px 0 4px;padding-left:1.4em}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}
 .row .lab{font-size:13px;color:var(--sub);width:4.5em;flex:none}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
 .chip:hover{border-color:var(--acc)}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chip .c{font-size:11.5px;opacity:.75;margin-left:3px}
-#q{font-family:inherit;font-size:15px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;width:min(420px,100%)}
-main{max-width:1100px;margin:0 auto;padding:12px 20px 60px}
-h2{font-size:18px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc);display:flex;gap:10px;align-items:baseline}
+#q{font-family:inherit;font-size:15px;padding:5px 12px;border:1px solid var(--line);border-radius:8px;width:min(380px,100%)}
+main{max-width:1150px;margin:0 auto;padding:8px 20px 80px}
+h2{font-size:18px;margin:24px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc);display:flex;gap:10px;align-items:baseline}
 h2 .n{font-size:13px;color:var(--sub);font-weight:normal}
+h2 .d{font-size:13px;color:var(--sub);font-weight:normal;flex:1}
 h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font-family:inherit;font-size:inherit;color:inherit;display:block;width:100%}
-.card:hover{border-color:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.card .no{font-weight:bold;color:var(--acc);margin-right:6px}
-.card.add .no{color:var(--add)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+.card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:9px 12px 8px;display:flex;flex-direction:column;gap:6px}
+.card.s-ok{border-left-color:var(--ok);background:var(--ok2)}
+.card.s-hold{border-left-color:var(--hold);background:var(--hold2)}
+.card.s-no{border-left-color:var(--no);background:var(--no2);opacity:.75}
+.card .open{all:unset;cursor:pointer;display:block}
+.card .open:hover .t{text-decoration:underline;color:var(--acc)}
+.card .open .no{font-weight:bold;color:var(--acc);margin-right:6px}
+.card.add .open .no{color:var(--add)}
 .card .t{font-size:15.5px}
-.tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
 .tag{font-size:11.5px;padding:1px 8px;border-radius:4px;background:#f0f0f0;color:#444}
 .tag.k{background:var(--acc2);color:var(--acc)}
 .tag.rei{background:#fff;border:1px dashed #9ab;color:#567}
 .tag.add{background:var(--add2);color:var(--add)}
+.act{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;color:#444}
+.sb:hover{border-color:#999}
+.sb.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.sb.hold.on{background:var(--hold);border-color:var(--hold);color:#fff}
+.sb.no.on{background:var(--no);border-color:var(--no);color:#fff}
+.cm{margin-left:auto;font-size:12.5px;color:var(--acc);cursor:pointer;background:none;border:none;padding:2px 4px}
+.cm.zero{color:#aaa}
+.cm .new{background:#c0392b;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:3px}
 .empty{color:var(--sub);padding:30px 0}
 /* 見開き */
 #view{position:fixed;inset:0;background:#3a3a3a;z-index:20;display:none;flex-direction:column}
@@ -42,32 +104,84 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
 #vbar .t{flex:1;font-size:15px;min-width:0}
 #vbar .t b{color:#9cd2ff;margin-right:6px}
 #vbar .t .s{display:block;font-size:12px;color:#bbb}
-#vbar button{font-family:inherit;font-size:14px;background:#444;color:#fff;border:1px solid #666;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+#vbar button{font-size:14px;background:#444;color:#fff;border:1px solid #666;border-radius:6px;padding:6px 12px;cursor:pointer;white-space:nowrap}
 #vbar button:hover{background:#555}
 #vbar button:disabled{opacity:.35;cursor:default}
-#pages{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px;gap:0}
-#pages img{height:calc(100vh - 100px);width:auto;max-width:50%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);object-fit:contain}
-#pages.zoom img{height:auto;max-width:none;width:min(48vw,1075px)}
 #vpos{color:#bbb;font-size:12px}
+#vbody{flex:1;display:flex;min-height:0}
+#pages{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px;min-width:0}
+#pages img{height:calc(100vh - 100px);width:auto;max-width:50%;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);object-fit:contain}
+#pages.zoom img{height:auto;max-width:none;width:min(34vw,1075px)}
+/* 右のパネル */
+#side{width:340px;flex:none;background:#fff;display:flex;flex-direction:column;border-left:1px solid #000}
+#side .sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+#side .h{font-size:13px;color:var(--sub);margin-bottom:6px}
+.big{display:flex;gap:6px}
+.big .sb{flex:1;font-size:15px;padding:8px 0}
+#thread{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:10px;padding:7px 10px;font-size:14px;background:#f3f3f3;max-width:92%}
+.msg.me{align-self:flex-end;background:var(--acc2)}
+.msg .w{font-size:11.5px;color:var(--sub);margin-bottom:2px}
+.msg .x{white-space:pre-wrap;word-break:break-word}
+.nomsg{color:#aaa;font-size:13px;text-align:center;margin-top:20px}
+#form{padding:10px 14px;border-top:1px solid var(--line)}
+#form textarea{width:100%;height:74px;font-family:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+#form .f{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+#form .f .hint{font-size:12px;color:var(--sub);flex:1}
+#form .quick{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+#form .quick button{border:1px dashed #9ab;background:#fff;border-radius:999px;font-size:12px;padding:1px 9px;cursor:pointer;color:#567}
+.send{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:6px 16px;cursor:pointer;font-size:14px}
+.send:disabled{opacity:.4;cursor:default}
+/* 採用の一覧 */
+#sum{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:center;justify-content:center;padding:20px}
+#sum.on{display:flex}
+#sum .box{background:#fff;border-radius:12px;max-width:720px;width:100%;max-height:90vh;display:flex;flex-direction:column}
+#sum .hd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+#sum .hd b{flex:1;font-size:17px}
+#sum pre{margin:0;padding:14px 18px;overflow:auto;font-family:inherit;font-size:14px;white-space:pre-wrap}
+#sum button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:.92}
+@media (max-width:900px){
+  #vbody{flex-direction:column;overflow:auto}
+  #pages{flex:none;flex-direction:column;align-items:center;gap:10px;overflow:visible}
+  #pages img,#pages.zoom img{height:auto;max-width:100%;width:100%}
+  #side{width:100%;border-left:none}
+  #thread{flex:none;max-height:none}
+}
 @media (max-width:760px){
   header{position:static}
   .row .lab{width:100%}
-  #pages{flex-direction:column;align-items:center;gap:10px}
-  #pages img,#pages.zoom img{height:auto;max-width:100%;width:100%}
   #vbar{flex-wrap:wrap}
   #vbar .t{flex-basis:100%}
 }
 </style>
 </head>
 <body>
+<div class="trial ro" id="conn"><span class="spin"></span><span id="conntx">つないでいます…</span></div>
 <header>
-  <h1>ＡＩ授業ハック　第2章　ハック一覧</h1>
-  <p class="lead">川合智宏　2026年12月21日版。題を押すと、その項目の見開き2ページが開きます（← → で前後の項目へ）。<span id="cnt"></span></p>
+  <div class="top">
+    <h1>ＡＩ授業ハック　第2章　えらぶ一覧</h1>
+    <div class="who">見ている人：<button data-w="杉原">杉原さん</button><button data-w="大江">大江さん</button><button data-w="川合">川合</button></div>
+  </div>
+  <div class="meter" id="meter"></div>
+  <details class="how">
+    <summary>使い方（3つだけ）</summary>
+    <ol>
+      <li>題を押すと、その項目の見開き2ページが開きます。← → で前後の項目へ進めます。</li>
+      <li>読んだら「採用」「保留」「見送り」のどれかを押します。上の線で、60本のうち何本えらんだかが分かります。</li>
+      <li>直してほしい所や聞きたいことは、見開きの右の欄に書きこんでください。川合が同じ欄で返事をします。</li>
+      <li style="list-style:none;margin-left:-1.4em;color:var(--sub)">押した結果とコメントは、杉原さん・大江さん・川合の3人で同じものが見えます。1分ごとに新しい内容を読みこみます。</li>
+    </ol>
+  </details>
   <div class="row"><span class="lab">並べ方</span>
+    <button class="chip" data-g="bunrui">本の流れ（分類）</button>
     <button class="chip" data-g="kyoka">教科ごと</button>
-    <button class="chip" data-g="bunrui">分類ごと</button>
+    <button class="chip" data-g="nerai">ねらい（時短・質）</button>
+    <button class="chip" data-g="jotai">えらんだ結果ごと</button>
     <button class="chip" data-g="no">番号順</button>
   </div>
+  <div class="row"><span class="lab">しぼる</span><span id="jchips" style="display:contents"></span></div>
   <div class="row"><span class="lab">教科</span><span id="kchips" style="display:contents"></span></div>
   <div class="row"><span class="lab">原稿</span>
     <button class="chip" data-s="all">すべて</button>
@@ -87,123 +201,333 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
     <button id="vprev">← 前</button>
     <button id="vnext">次 →</button>
   </div>
-  <div id="pages"></div>
+  <div id="vbody">
+    <div id="pages"></div>
+    <div id="side">
+      <div class="sec"><div class="h">この項目を本に</div>
+        <div class="big"><button class="sb ok" data-v="ok">採用</button><button class="sb hold" data-v="hold">保留</button><button class="sb no" data-v="no">見送り</button></div>
+        <div class="h" id="vwho" style="margin:6px 0 0"></div>
+      </div>
+      <div class="h" style="padding:10px 14px 0;margin:0">コメント</div>
+      <div id="thread"></div>
+      <div id="form">
+        <div class="quick" id="quick"></div>
+        <textarea id="txt" placeholder="直してほしい所・聞きたいことを書いてください"></textarea>
+        <div class="f"><span class="hint" id="fhint"></span><button class="send" id="send" disabled>書きこむ</button></div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<div id="sum"><div class="box">
+  <div class="hd"><b id="sumt"></b><button id="sumcopy">文字をコピー</button><button id="sumclose">閉じる</button></div>
+  <pre id="sumx"></pre>
+</div></div>
+<div id="toast"></div>
+<div id="kp"><div class="box">
+  <div id="kppass">
+    <h2>合言葉を入れてください</h2>
+    <p>メールでお知らせした6けたの数字です。</p>
+    <div id="dots"></div>
+    <div id="pad"></div>
+    <button class="ro" id="kpro">合言葉を入れずに、見るだけで開く</button>
+  </div>
+  <div id="kpwho">
+    <h2>どなたですか</h2>
+    <p>コメントや「採用」に、この名前が付きます。あとで上の欄から変えられます。</p>
+    <div class="w"><button data-ww="杉原">杉原さん</button><button data-ww="大江">大江さん</button><button data-ww="川合">川合</button></div>
+  </div>
+</div></div>
 
 <script>
 var ITEMS = [{"no": "1-26", "title": "AIに子ども役を頼んで、授業の前に模擬授業をしたい", "kind": "本編", "pages": ["img/h416153aaf6-1.jpg", "img/h416153aaf6-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-27", "title": "1時間の授業を、ちがう3つの展開で見比べたい", "kind": "本編", "pages": ["img/h2273b58972-1.jpg", "img/h2273b58972-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "1-28", "title": "明日の1時間を、会話1つでまるごと用意したい", "kind": "本編", "pages": ["img/hcf9506b990-1.jpg", "img/hcf9506b990-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-01", "title": "単元の「この教材でしか学べないこと」を5分でつかみたい", "kind": "本編", "pages": ["img/h21044a7026-1.jpg", "img/h21044a7026-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-02", "title": "子どもがつまずきそうな所を、授業の前に知っておきたい", "kind": "本編", "pages": ["img/h3a1b41fecc-1.jpg", "img/h3a1b41fecc-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-03", "title": "教科書の流れと自分の計画がずれていないか確かめたい", "kind": "本編", "pages": ["img/hc180296987-1.jpg", "img/hc180296987-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-04", "title": "単元計画表を、評価と「いつ見取るか」まで対応させて作りたい", "kind": "本編", "pages": ["img/hc741a0f8e6-1.jpg", "img/hc741a0f8e6-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "1-05", "title": "先行実践を集めて、いいとこ取りをしたい", "kind": "本編", "pages": ["img/h10d60d7db1-1.jpg", "img/h10d60d7db1-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "1-06", "title": "教材観・児童観・指導観の下書きを書きたい", "kind": "本編", "pages": ["img/hdfa4df56e7-1.jpg", "img/hdfa4df56e7-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "1-07", "title": "自分の指導案の書きぶりをAIに覚えさせたい", "kind": "本編", "pages": ["img/h3af09dba1b-1.jpg", "img/h3af09dba1b-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "1-08", "title": "単元の予習を、通勤中に耳で済ませたい", "kind": "本編", "pages": ["img/hc86e436404-1.jpg", "img/hc86e436404-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "1-09", "title": "大きな単元を、1時間ごとの「一本道」に分けたい", "kind": "本編", "pages": ["img/hc2641bed75-1.jpg", "img/hc2641bed75-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-10", "title": "子どもが単元の最後まで考え続ける「貫く問い」がほしい", "kind": "本編", "pages": ["img/ha5ca888730-1.jpg", "img/ha5ca888730-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "1-11", "title": "授業の構想がまとまらないとき、相談相手がほしい", "kind": "本編", "pages": ["img/h897ab04b7d-1.jpg", "img/h897ab04b7d-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "体育", "senyo": false, "hosoku": ""}, {"no": "1-12", "title": "めあてや説明を、◯年生の言葉に言い換えたい", "kind": "本編", "pages": ["img/he47a016782-1.jpg", "img/he47a016782-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "1-13", "title": "子どもが思わず身を乗り出す導入を5つ考えたい", "kind": "本編", "pages": ["img/h2d114fabf9-1.jpg", "img/h2d114fabf9-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-14", "title": "中心発問を「60点→100点」に磨きたい", "kind": "本編", "pages": ["img/h81fae52339-1.jpg", "img/h81fae52339-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "1-15", "title": "予想される子どもの反応を、深い・浅い・ずれの3段で用意したい", "kind": "本編", "pages": ["img/hc335889745-1.jpg", "img/hc335889745-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-16", "title": "板書計画を、左・中・右の構造で作りたい", "kind": "本編", "pages": ["img/h61b579c74f-1.jpg", "img/h61b579c74f-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-17", "title": "本時の展開表を、指導案に貼れる形で受け取りたい", "kind": "本編", "pages": ["img/h5ff8986f63-1.jpg", "img/h5ff8986f63-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "1-18", "title": "ペア・グループで話す場面を、教科書から決めたい", "kind": "本編", "pages": ["img/hf0d6f7c65d-1.jpg", "img/hf0d6f7c65d-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "1-19", "title": "見せ合い・伝え合いが「必然」になる仕掛けを入れたい", "kind": "本編", "pages": ["img/h43133ab9dd-1.jpg", "img/h43133ab9dd-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "1-20", "title": "「楽しかったです」で終わらない振り返りの問いを作りたい", "kind": "本編", "pages": ["img/hc4f60e8cb0-1.jpg", "img/hc4f60e8cb0-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "1-21", "title": "総合の探究の流れを、課題設定〜まとめで組みたい", "kind": "本編", "pages": ["img/h463f3e496b-1.jpg", "img/h463f3e496b-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "総合", "senyo": true, "hosoku": ""}, {"no": "1-22", "title": "「先生の話」のネタを、学級の様子に合わせて探したい", "kind": "本編", "pages": ["img/h57c63e4c35-1.jpg", "img/h57c63e4c35-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "1-23", "title": "社会の資料をもとにした授業構成を考えたい", "kind": "本編", "pages": ["img/h84a7d51de8-1.jpg", "img/h84a7d51de8-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "社会", "senyo": true, "hosoku": ""}, {"no": "1-24", "title": "理科の実験の段取りと安全の約束を、前日に整えたい", "kind": "本編", "pages": ["img/h27f10015c1-1.jpg", "img/h27f10015c1-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "理科", "senyo": true, "hosoku": ""}, {"no": "1-25", "title": "道徳で、本音を引き出す中心発問とゆさぶり発問を組みたい", "kind": "本編", "pages": ["img/hfbc918ea34-1.jpg", "img/hfbc918ea34-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "道徳", "senyo": true, "hosoku": ""}, {"no": "2-01", "title": "目標に直結するワークシートを、構成から作りたい", "kind": "本編", "pages": ["img/h55fc3380c9-1.jpg", "img/h55fc3380c9-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "2-02", "title": "単元まるごとのワークシートを、一気に作りたい", "kind": "本編", "pages": ["img/hf836a63077-1.jpg", "img/hf836a63077-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "2-03", "title": "同じプリントを、基本・サポート・チャレンジの3種類にしたい", "kind": "本編", "pages": ["img/h85e69214a1-1.jpg", "img/h85e69214a1-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-04", "title": "教科書の練習問題を、同じ言い回しであと10問ほしい", "kind": "本編", "pages": ["img/he688ca7e94-1.jpg", "img/he688ca7e94-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-05", "title": "小テストを観点別に、解答と採点基準つきで作りたい", "kind": "本編", "pages": ["img/h2d3643e985-1.jpg", "img/h2d3643e985-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-06", "title": "小テストでつまずいた所だけの、復習プリントを作りたい", "kind": "本編", "pages": ["img/he419e28481-1.jpg", "img/he419e28481-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-07", "title": "「なぜそうなるか」を見せる図解を作りたい", "kind": "本編", "pages": ["img/h0cfdf136a7-1.jpg", "img/h0cfdf136a7-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "2-08", "title": "授業のまとめを、1枚の掲示物にしたい", "kind": "本編", "pages": ["img/h967ed8203c-1.jpg", "img/h967ed8203c-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "2-09", "title": "授業用のスライドを、指導案から作りたい", "kind": "本編", "pages": ["img/h32712e0880-1.jpg", "img/h32712e0880-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-10", "title": "漢字や計算の練習を、ゲーム感覚のクイズにしたい", "kind": "本編", "pages": ["img/hc269a47911-1.jpg", "img/hc269a47911-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "2-11", "title": "タイマー・くじ引き・ルーレットを、その場で用意したい", "kind": "本編", "pages": ["img/ha5c07f04d2-1.jpg", "img/ha5c07f04d2-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "2-12", "title": "教科書の数字を使って、身近な場面の文章題を作りたい", "kind": "本編", "pages": ["img/h9fdfb9f49c-1.jpg", "img/h9fdfb9f49c-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-13", "title": "国語の物語文で、場面ごとの読みの問いを作りたい", "kind": "本編", "pages": ["img/h9c288c906f-1.jpg", "img/h9c288c906f-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "2-14", "title": "支援が必要な子向けに、ことばの絵カードを作りたい", "kind": "本編", "pages": ["img/h25c9f5c050-1.jpg", "img/h25c9f5c050-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "2-15", "title": "物語仕立ての総まとめ教材で、学年末の復習を楽しくしたい", "kind": "本編", "pages": ["img/h9561081cdc-1.jpg", "img/h9561081cdc-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-16", "title": "新聞づくり・かべ新聞のひな形を作りたい", "kind": "本編", "pages": ["img/h206edebf5d-1.jpg", "img/h206edebf5d-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "2-17", "title": "板書計画から、ノートの見本を作りたい", "kind": "本編", "pages": ["img/h752c0d658b-1.jpg", "img/h752c0d658b-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "2-18", "title": "音読カード・計算カードを、2週間分まとめてそろえたい", "kind": "本編", "pages": ["img/h2d36f30dee-1.jpg", "img/h2d36f30dee-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "2-19", "title": "説明文の組み立てを、図にして見せたい", "kind": "本編", "pages": ["img/h508d1e5876-1.jpg", "img/h508d1e5876-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "2-20", "title": "学級通信や掲示物の挿絵を用意したい", "kind": "本編", "pages": ["img/haf4b3eb137-1.jpg", "img/haf4b3eb137-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "3-01", "title": "めあてを、子どもが選べる3段階で用意したい", "kind": "本編", "pages": ["img/hc6c6d40195-1.jpg", "img/hc6c6d40195-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-02", "title": "早く終わった子に、すぐ始められる発展課題を用意したい", "kind": "本編", "pages": ["img/h881c9e9ef2-1.jpg", "img/h881c9e9ef2-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-03", "title": "発展課題に要る図やチラシも、先回りして作りたい", "kind": "本編", "pages": ["img/h8454feae90-1.jpg", "img/h8454feae90-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-04", "title": "つまずいた子に、答えを言わない3段のヒントを用意したい", "kind": "本編", "pages": ["img/h9ce54b489a-1.jpg", "img/h9ce54b489a-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-05", "title": "個別最適な学びのコースを、2〜3本用意したい", "kind": "本編", "pages": ["img/hd9e20d50d1-1.jpg", "img/hd9e20d50d1-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-06", "title": "単元の学習計画を、子どもが自分で立てられるようにしたい", "kind": "本編", "pages": ["img/h2d8446fb2a-1.jpg", "img/h2d8446fb2a-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "3-07", "title": "学び方の「めあてカード」を、学級の課題に合わせて作りたい", "kind": "本編", "pages": ["img/h8a154e1eba-1.jpg", "img/h8a154e1eba-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "3-08", "title": "友達のノートのよさを、具体的に伝える言葉を用意したい", "kind": "本編", "pages": ["img/h63c44a2c37-1.jpg", "img/h63c44a2c37-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-09", "title": "話し合いを、役割つきのゲームで活発にしたい", "kind": "本編", "pages": ["img/h3b2580f4dd-1.jpg", "img/h3b2580f4dd-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "3-10", "title": "グループ分けを、偏りなく素早く決めたい", "kind": "本編", "pages": ["img/h1e69cc51eb-1.jpg", "img/h1e69cc51eb-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "3-11", "title": "子どもの意見を集めて、似たもの同士に分けたい", "kind": "本編", "pages": ["img/h60827b1115-1.jpg", "img/h60827b1115-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "道徳", "senyo": false, "hosoku": ""}, {"no": "3-12", "title": "地域の人へのインタビューの質問を、子どもと練りたい", "kind": "本編", "pages": ["img/hc84d52fb04-1.jpg", "img/hc84d52fb04-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "総合", "senyo": true, "hosoku": ""}, {"no": "3-13", "title": "子どもが生成AIを使うときの約束を、学年に合わせて作りたい", "kind": "本編", "pages": ["img/h2548832ea4-1.jpg", "img/h2548832ea4-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "3-14", "title": "AIの答えを自分の考えと比べ、まちがいも探す活動をしたい", "kind": "本編", "pages": ["img/h6bf70b3315-1.jpg", "img/h6bf70b3315-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "3-15", "title": "情報モラルの判断を、場面クイズで学ばせたい", "kind": "本編", "pages": ["img/he166b3ddcd-1.jpg", "img/he166b3ddcd-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "3-16", "title": "体育の技のポイントを、系統表にまとめたい", "kind": "本編", "pages": ["img/h3a0a10629a-1.jpg", "img/h3a0a10629a-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "体育", "senyo": true, "hosoku": ""}, {"no": "3-17", "title": "家庭学習で、子どもが選べるメニューをつくりたい", "kind": "本編", "pages": ["img/h0c5a993afa-1.jpg", "img/h0c5a993afa-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-18", "title": "教科書の例でピンときていない子に、別の例をすぐ出したい", "kind": "本編", "pages": ["img/he04857df32-1.jpg", "img/he04857df32-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-19", "title": "「先生、なんで？」に、その場で答えたい", "kind": "本編", "pages": ["img/h6cd984adf5-1.jpg", "img/h6cd984adf5-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "3-20", "title": "残り5分を、よくある誤答を選択肢にした復習クイズで締めたい", "kind": "本編", "pages": ["img/h5c5a78aad7-1.jpg", "img/h5c5a78aad7-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-21", "title": "板書のまとめを、子どもの言葉で書きたい", "kind": "本編", "pages": ["img/hff806b957f-1.jpg", "img/hff806b957f-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "3-22", "title": "「次も楽しみ」と思わせる予告で、授業を終えたい", "kind": "本編", "pages": ["img/hf79ffc516d-1.jpg", "img/hf79ffc516d-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "3-23", "title": "配慮が必要な子への手立ての引き出しを増やしたい", "kind": "本編", "pages": ["img/h27154f4e79-1.jpg", "img/h27154f4e79-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "4-01", "title": "振り返りの文から、つまずいている子を見つけたい", "kind": "本編", "pages": ["img/hbe7996a810-1.jpg", "img/hbe7996a810-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "4-02", "title": "ノートや振り返りに、認めて次へつなぐ一言を返したい", "kind": "本編", "pages": ["img/h1b39e15090-1.jpg", "img/h1b39e15090-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "4-03", "title": "評価のA・B・Cを、記述例つきの子どもの姿で決めたい", "kind": "本編", "pages": ["img/ha9d4fc0c83-1.jpg", "img/ha9d4fc0c83-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "4-04", "title": "態度の評価を「めあて→やってみる→ふり返る」で見たい", "kind": "本編", "pages": ["img/he851d77eff-1.jpg", "img/he851d77eff-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "4-05", "title": "テストの結果から、学級の苦手な問題を見つけたい", "kind": "本編", "pages": ["img/h5a536ec3e5-1.jpg", "img/h5a536ec3e5-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "4-06", "title": "見取りのメモを観点別に分け、見取れていない子も見つけたい", "kind": "本編", "pages": ["img/h02de0083e2-1.jpg", "img/h02de0083e2-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "4-07", "title": "通知表の所見を、保護者に姿が伝わる文で書きたい", "kind": "本編", "pages": ["img/hec70fb93c1-1.jpg", "img/hec70fb93c1-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "4-08", "title": "自分の過去の所見を「型」にして、今年に生かしたい", "kind": "本編", "pages": ["img/hceb70c4263-1.jpg", "img/hceb70c4263-2.jpg"], "bunrui": "見取り・評価", "shirushi": "時短", "kyoka": "総合", "senyo": false, "hosoku": ""}, {"no": "4-09", "title": "面談の前に、話すことを記録から整理したい", "kind": "本編", "pages": ["img/hff86c77a44-1.jpg", "img/hff86c77a44-2.jpg"], "bunrui": "見取り・評価", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "4-10", "title": "体育の記録から、子どもに伸びを伝えたい", "kind": "本編", "pages": ["img/h32f63042ec-1.jpg", "img/h32f63042ec-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上", "kyoka": "体育", "senyo": true, "hosoku": ""}, {"no": "4-11", "title": "集めた記述を、同じものさしで判定したい", "kind": "本編", "pages": ["img/h57e64b1ac8-1.jpg", "img/h57e64b1ac8-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "4-12", "title": "子どもが自分で使えるルーブリックにしたい", "kind": "本編", "pages": ["img/h2dfb8c76d8-1.jpg", "img/h2dfb8c76d8-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "4-13", "title": "知識を使って考えるパフォーマンス課題を作りたい", "kind": "本編", "pages": ["img/hb7eb9d5645-1.jpg", "img/hb7eb9d5645-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "4-14", "title": "規準からワークシートまでを「一本道」で作りたい", "kind": "本編", "pages": ["img/hc7734b222f-1.jpg", "img/hc7734b222f-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "5-01", "title": "授業の前に、計画の盲点をAIに突いてもらいたい", "kind": "本編", "pages": ["img/hefe1e68784-1.jpg", "img/hefe1e68784-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "5-02", "title": "研究授業の指導案を、協議会の前にレビューしてもらいたい", "kind": "本編", "pages": ["img/h0eaaaf4a8f-1.jpg", "img/h0eaaaf4a8f-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "5-03", "title": "配る前に、辛口の点検で誤りと食い違いを見つけたい", "kind": "本編", "pages": ["img/h224fa26b51-1.jpg", "img/h224fa26b51-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "5-04", "title": "子どもの反応から、授業のよかった点と課題を整理したい", "kind": "本編", "pages": ["img/h1442a6533a-1.jpg", "img/h1442a6533a-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "5-05", "title": "授業の記録を文字にして、自分の話し方を見直したい", "kind": "本編", "pages": ["img/h688eb7a369-1.jpg", "img/h688eb7a369-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上", "kyoka": "道徳", "senyo": false, "hosoku": ""}, {"no": "5-06", "title": "研究授業を見る視点を決めて、協議を深めたい", "kind": "本編", "pages": ["img/h2e5da25ac1-1.jpg", "img/h2e5da25ac1-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "5-07", "title": "協議会で出た意見を、次の授業の手立てにまとめたい", "kind": "本編", "pages": ["img/h93fa236ab8-1.jpg", "img/h93fa236ab8-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "5-08", "title": "良かった教材を、次の年に使えるひな型にしたい", "kind": "本編", "pages": ["img/h3c33cac897-1.jpg", "img/h3c33cac897-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "5-09", "title": "学年で教材を共有するとき、使い方のメモを付けたい", "kind": "本編", "pages": ["img/h05f09259bc-1.jpg", "img/h05f09259bc-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "5-10", "title": "審議資料や論文から、明日の授業に使う所だけ知りたい", "kind": "本編", "pages": ["img/he06632a53b-1.jpg", "img/he06632a53b-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "N-01", "title": "行事で減った時数に合わせて、単元計画を組み直したい", "kind": "追加", "pages": ["img/h43a0b8dd7c-1.jpg", "img/h43a0b8dd7c-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "N-02", "title": "学年の先生とそろえる進度表を、1年分つくりたい", "kind": "追加", "pages": ["img/ha4f73d7ebb-1.jpg", "img/ha4f73d7ebb-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-03", "title": "教科書が変わった年に、去年との違いだけを知りたい", "kind": "追加", "pages": ["img/hd705fca2b3-1.jpg", "img/hd705fca2b3-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-05", "title": "教科をまたいで、同じ時期の単元のつながりを見つけたい", "kind": "追加", "pages": ["img/h95922eaf93-1.jpg", "img/h95922eaf93-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "N-06", "title": "学校の研究主題を、自分の単元の手立てに落とし込みたい", "kind": "追加", "pages": ["img/h27c52ff976-1.jpg", "img/h27c52ff976-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "N-07", "title": "1年を通して育てる学び方を、単元ごとに割り振りたい", "kind": "追加", "pages": ["img/h7c387d3810-1.jpg", "img/h7c387d3810-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-08", "title": "前の担任の引き継ぎから、学級の学習の様子をつかみたい", "kind": "追加", "pages": ["img/h22d286be27-1.jpg", "img/h22d286be27-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-09", "title": "作文の題材が浮かばない子のために、問いかけカードを用意したい", "kind": "追加", "pages": ["img/h496163310a-1.jpg", "img/h496163310a-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "N-10", "title": "作文の見直しを、子どもが自分でできるチェック表にしたい", "kind": "追加", "pages": ["img/h8be35f9b87-1.jpg", "img/h8be35f9b87-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "N-11", "title": "新出漢字の成り立ちや覚え方を、1字30秒の話にしたい", "kind": "追加", "pages": ["img/hacb57daf48-1.jpg", "img/hacb57daf48-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "N-12", "title": "並行読書の本のリストを、学年と単元に合わせてつくりたい", "kind": "追加", "pages": ["img/hd168d49214-1.jpg", "img/hd168d49214-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "N-13", "title": "話し合いの見本の台本を、うまくいく例とそうでない例で用意したい", "kind": "追加", "pages": ["img/h5e65e9e494-1.jpg", "img/h5e65e9e494-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "N-14", "title": "書写の時間に、手本の字のポイントを子どもの言葉で示したい", "kind": "追加", "pages": ["img/hc616f93a35-1.jpg", "img/hc616f93a35-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "国語", "senyo": true, "hosoku": "書写"}, {"no": "N-15", "title": "子どもの誤答から、どこでつまずいたかを読み取りたい", "kind": "追加", "pages": ["img/h33b0dc183e-1.jpg", "img/h33b0dc183e-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上", "kyoka": "算数", "senyo": true, "hosoku": ""}, {"no": "N-16", "title": "ブロックや図を使う操作活動の段取りを決めておきたい", "kind": "追加", "pages": ["img/h327330f39a-1.jpg", "img/h327330f39a-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": true, "hosoku": ""}, {"no": "N-18", "title": "社会科の統計の数字が、いま新しいかを確かめたい", "kind": "追加", "pages": ["img/hf0a6fd4ed5-1.jpg", "img/hf0a6fd4ed5-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "社会", "senyo": true, "hosoku": ""}, {"no": "N-19", "title": "見学先へのお願いと質問づくりを、一度に済ませたい", "kind": "追加", "pages": ["img/hbc212577a2-1.jpg", "img/hbc212577a2-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "社会", "senyo": true, "hosoku": ""}, {"no": "N-21", "title": "観察の記録カードを、季節と生き物に合わせて作りたい", "kind": "追加", "pages": ["img/h9a5da68357-1.jpg", "img/h9a5da68357-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "理科", "senyo": true, "hosoku": ""}, {"no": "N-22", "title": "天気が合わない日の、理科の代わりの授業を用意したい", "kind": "追加", "pages": ["img/h77ff6b11c8-1.jpg", "img/h77ff6b11c8-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "理科", "senyo": true, "hosoku": ""}, {"no": "N-23", "title": "生活科の校外活動の計画と、安全の確かめをまとめたい", "kind": "追加", "pages": ["img/he47ff025dd-1.jpg", "img/he47ff025dd-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "生活", "senyo": true, "hosoku": ""}, {"no": "N-24", "title": "歌詞の意味や曲の背景を、子どもに伝わる言葉で用意したい", "kind": "追加", "pages": ["img/h3a92778350-1.jpg", "img/h3a92778350-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "音楽", "senyo": true, "hosoku": ""}, {"no": "N-25", "title": "合奏のパートを、子どもの経験に合わせて割り振りたい", "kind": "追加", "pages": ["img/h98ea09571f-1.jpg", "img/h98ea09571f-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "音楽", "senyo": true, "hosoku": ""}, {"no": "N-26", "title": "図工の題材の作例と、材料・用具のリストをそろえたい", "kind": "追加", "pages": ["img/he53b20a3c0-1.jpg", "img/he53b20a3c0-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "図画工作", "senyo": true, "hosoku": ""}, {"no": "N-27", "title": "鑑賞の時間に、子どもが見方を広げる問いを用意したい", "kind": "追加", "pages": ["img/hb012617719-1.jpg", "img/hb012617719-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "図画工作", "senyo": true, "hosoku": ""}, {"no": "N-28", "title": "調理実習の段取り・買い物・衛生の確かめをまとめたい", "kind": "追加", "pages": ["img/h071cf103c5-1.jpg", "img/h071cf103c5-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "家庭", "senyo": true, "hosoku": ""}, {"no": "N-29", "title": "ミシンや裁縫でつまずく所の、手順カードを作りたい", "kind": "追加", "pages": ["img/hcd79ea941a-1.jpg", "img/hcd79ea941a-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "家庭", "senyo": true, "hosoku": ""}, {"no": "N-30", "title": "体育の場の配置図と、ローテーションの表を作りたい", "kind": "追加", "pages": ["img/h765bdda8a9-1.jpg", "img/h765bdda8a9-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "体育", "senyo": true, "hosoku": ""}, {"no": "N-31", "title": "雨の日の体育を、単元のねらいのまま教室で行いたい", "kind": "追加", "pages": ["img/hddeaa4e0e3-1.jpg", "img/hddeaa4e0e3-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "体育", "senyo": true, "hosoku": ""}, {"no": "N-32", "title": "保健の学習を、子どもの生活に近い事例で考えさせたい", "kind": "追加", "pages": ["img/h410b115958-1.jpg", "img/h410b115958-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "体育", "senyo": true, "hosoku": "保健"}, {"no": "N-33", "title": "外国語のSmall Talkを、学級の話題で毎回用意したい", "kind": "追加", "pages": ["img/hf7a10981bf-1.jpg", "img/hf7a10981bf-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "外国語", "senyo": true, "hosoku": ""}, {"no": "N-34", "title": "ALTとの打ち合わせのメモを、英語で短く用意したい", "kind": "追加", "pages": ["img/h22a4a7a3d0-1.jpg", "img/h22a4a7a3d0-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "外国語", "senyo": true, "hosoku": ""}, {"no": "N-35", "title": "授業でくり返し使う教室英語を、場面ごとのカードにしたい", "kind": "追加", "pages": ["img/h5575fdf21e-1.jpg", "img/h5575fdf21e-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "外国語", "senyo": true, "hosoku": ""}, {"no": "N-37", "title": "学級に近い場面で考える、道徳の短い自作教材をつくりたい", "kind": "追加", "pages": ["img/h8f8a11edc0-1.jpg", "img/h8f8a11edc0-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "道徳", "senyo": true, "hosoku": ""}, {"no": "N-38", "title": "学級会の議題を整理し、司会の子が使う台本をつくりたい", "kind": "追加", "pages": ["img/h942471c736-1.jpg", "img/h942471c736-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "特別活動", "senyo": true, "hosoku": ""}, {"no": "N-39", "title": "ゲストティーチャーを招く授業の、打ち合わせメモを整えたい", "kind": "追加", "pages": ["img/hd2619b4295-1.jpg", "img/hd2619b4295-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "総合", "senyo": true, "hosoku": ""}, {"no": "N-40", "title": "フォームで解く小テストを、問題の一覧からすぐ作りたい", "kind": "追加", "pages": ["img/h1e20424776-1.jpg", "img/h1e20424776-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-41", "title": "自動で集計し色がつく表計算のしかけを、授業用に作りたい", "kind": "追加", "pages": ["img/h23345ae3ab-1.jpg", "img/h23345ae3ab-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-42", "title": "端末の困りごとに、子どもが自分で対処できる手順カードを作りたい", "kind": "追加", "pages": ["img/h87e88b91d2-1.jpg", "img/h87e88b91d2-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-43", "title": "お手本の動画に入れる、字幕と読み上げの原稿を作りたい", "kind": "追加", "pages": ["img/hdf1708b034-1.jpg", "img/hdf1708b034-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "体育", "senyo": false, "hosoku": ""}, {"no": "N-45", "title": "子どもの発表スライドの「ひな形」を、学年に合わせて作りたい", "kind": "追加", "pages": ["img/h1bc31f5636-1.jpg", "img/h1bc31f5636-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "総合", "senyo": false, "hosoku": ""}, {"no": "N-47", "title": "板書の写真から、次の年にも使える授業の記録を残したい", "kind": "追加", "pages": ["img/h58d55d09e3-1.jpg", "img/h58d55d09e3-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-48", "title": "手書きのワークシートを写真で読み取り、記述の一覧にしたい", "kind": "追加", "pages": ["img/h8ce77c5e52-1.jpg", "img/h8ce77c5e52-2.jpg"], "bunrui": "見取り・評価", "shirushi": "時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "N-49", "title": "日本語を学んでいる子に、やさしい日本語のプリントを用意したい", "kind": "追加", "pages": ["img/hfd6b883f1d-1.jpg", "img/hfd6b883f1d-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "N-50", "title": "日本語が苦手な保護者に、授業の持ち物や予定を伝えたい", "kind": "追加", "pages": ["img/hfd88b06cab-1.jpg", "img/hfd88b06cab-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-51", "title": "読むのが苦手な子に、プリントを取り組みやすい形に組み直したい", "kind": "追加", "pages": ["img/h1e6d190c51-1.jpg", "img/h1e6d190c51-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "N-52", "title": "見通しがないと不安になる子に、1時間の流れのカードを用意したい", "kind": "追加", "pages": ["img/h9b990e0806-1.jpg", "img/h9b990e0806-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-53", "title": "支援員の方に、授業の中でしてほしいことを短く伝えたい", "kind": "追加", "pages": ["img/h8b07de059c-1.jpg", "img/h8b07de059c-2.jpg"], "bunrui": "学習支援", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-54", "title": "個別の指導計画の目標と手立てを、具体的な言葉で書きたい", "kind": "追加", "pages": ["img/h9ccf8c6fea-1.jpg", "img/h9ccf8c6fea-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "N-56", "title": "学校に来られない子や別室の子に、同じ単元の学習を届けたい", "kind": "追加", "pages": ["img/h44f677e2ff-1.jpg", "img/h44f677e2ff-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-57", "title": "学び直しが必要な子に、前の学年に戻る近道の練習を用意したい", "kind": "追加", "pages": ["img/h681b454b17-1.jpg", "img/h681b454b17-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-61", "title": "授業参観・学校公開の授業を、保護者に伝わる形で組みたい", "kind": "追加", "pages": ["img/h34e4319295-1.jpg", "img/h34e4319295-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-62", "title": "学年だよりの「学習の予定」を、教科ごとに短く書きたい", "kind": "追加", "pages": ["img/h212aa09aaa-1.jpg", "img/h212aa09aaa-2.jpg"], "bunrui": "見取り・評価", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-64", "title": "学習の記録をもとに、学期の評価の根拠を整理しておきたい", "kind": "追加", "pages": ["img/hc9bb4e09af-1.jpg", "img/hc9bb4e09af-2.jpg"], "bunrui": "見取り・評価", "shirushi": "質の向上　時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-65", "title": "初任者や若手に、指導案のどこを直すとよいかを伝えたい", "kind": "追加", "pages": ["img/h9bbbd5c961-1.jpg", "img/h9bbbd5c961-2.jpg"], "bunrui": "授業改善", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "N-66", "title": "教育実習生の授業を見たあとの、ふり返りの面談を準備したい", "kind": "追加", "pages": ["img/h6e68e75edb-1.jpg", "img/h6e68e75edb-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-68", "title": "校内研修の資料を、短い時間で話せる形にまとめたい", "kind": "追加", "pages": ["img/h3faa5c6462-1.jpg", "img/h3faa5c6462-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-69", "title": "教科担任制や専科の先生と、学級の様子を短く共有したい", "kind": "追加", "pages": ["img/h856a8a91b9-1.jpg", "img/h856a8a91b9-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "理科", "senyo": false, "hosoku": ""}, {"no": "N-70", "title": "研究紀要や実践報告を、決まった字数でまとめたい", "kind": "追加", "pages": ["img/h94bb088440-1.jpg", "img/h94bb088440-2.jpg"], "bunrui": "授業改善", "shirushi": "時短", "kyoka": "", "senyo": false, "hosoku": ""}, {"no": "N-72", "title": "急な自習のときに、すぐ渡せる課題を用意しておきたい", "kind": "追加", "pages": ["img/hf848d27968-1.jpg", "img/hf848d27968-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "N-73", "title": "朝の15分に、教科の学習につながる短い活動をそろえたい", "kind": "追加", "pages": ["img/hdf46449cc7-1.jpg", "img/hdf46449cc7-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": false, "hosoku": ""}, {"no": "N-75", "title": "授業で見せる写真・図・動画を、著作権を守って選びたい", "kind": "追加", "pages": ["img/h68b49e862d-1.jpg", "img/h68b49e862d-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "社会", "senyo": false, "hosoku": ""}, {"no": "N-76", "title": "理科の実験の結果から、考察を書けない子に書き出しの型を用意したい", "kind": "追加", "pages": ["img/h514d61b151-1.jpg", "img/h514d61b151-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "理科", "senyo": true, "hosoku": ""}, {"no": "N-77", "title": "算数の作図の手順を、つまずく所にしぼったカードにしたい", "kind": "追加", "pages": ["img/h1f878ebb17-1.jpg", "img/h1f878ebb17-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "算数", "senyo": true, "hosoku": ""}, {"no": "N-78", "title": "算数の文章題を、テープ図や線分図に表す手順を段階で示したい", "kind": "追加", "pages": ["img/h0c804891f3-1.jpg", "img/h0c804891f3-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上", "kyoka": "算数", "senyo": true, "hosoku": ""}, {"no": "N-79", "title": "社会の歴史の人物調べで、人物カードの項目と調べる問いを用意したい", "kind": "追加", "pages": ["img/h02158b303d-1.jpg", "img/h02158b303d-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "社会", "senyo": true, "hosoku": "歴史"}, {"no": "N-80", "title": "国語の俳句や短歌づくりで、言葉を選ぶ手がかりを用意したい", "kind": "追加", "pages": ["img/hc7a574dcd7-1.jpg", "img/hc7a574dcd7-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上　時短", "kyoka": "国語", "senyo": true, "hosoku": ""}, {"no": "N-81", "title": "古文や漢文の音読に、言葉の意味と読むリズムのヒントを付けたい", "kind": "追加", "pages": ["img/hc4f2cdb495-1.jpg", "img/hc4f2cdb495-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "国語", "senyo": true, "hosoku": "古文・漢文"}, {"no": "N-82", "title": "道徳の役割演技で、演じる場面と演じたあとの問いを用意したい", "kind": "追加", "pages": ["img/h4741919798-1.jpg", "img/h4741919798-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "道徳", "senyo": true, "hosoku": ""}, {"no": "N-83", "title": "教科の学習にプログラミングを入れる単元と、1時間の流れを決めたい", "kind": "追加", "pages": ["img/hc4934a63e8-1.jpg", "img/hc4934a63e8-2.jpg"], "bunrui": "授業デザイン", "shirushi": "時短", "kyoka": "算数", "senyo": false, "hosoku": ""}, {"no": "N-84", "title": "体育の表現運動で、テーマから動きのアイデアと見合う観点を出したい", "kind": "追加", "pages": ["img/hbcbaffd7a7-1.jpg", "img/hbcbaffd7a7-2.jpg"], "bunrui": "授業デザイン", "shirushi": "質の向上", "kyoka": "体育", "senyo": true, "hosoku": ""}, {"no": "N-85", "title": "音楽のリコーダーで、つまずく所と練習の順番を用意したい", "kind": "追加", "pages": ["img/hb103baa189-1.jpg", "img/hb103baa189-2.jpg"], "bunrui": "学習支援", "shirushi": "質の向上　時短", "kyoka": "音楽", "senyo": true, "hosoku": ""}, {"no": "N-86", "title": "家庭科で、1食分の献立を栄養のバランスで見直す教材を作りたい", "kind": "追加", "pages": ["img/hcb5c09c4f2-1.jpg", "img/hcb5c09c4f2-2.jpg"], "bunrui": "教材づくり", "shirushi": "質の向上", "kyoka": "家庭", "senyo": true, "hosoku": ""}, {"no": "N-87", "title": "外国語の単元の表現に合わせて、絵カードとチャンツを用意したい", "kind": "追加", "pages": ["img/h9a04b0ca59-1.jpg", "img/h9a04b0ca59-2.jpg"], "bunrui": "教材づくり", "shirushi": "時短", "kyoka": "外国語", "senyo": true, "hosoku": ""}];
+ITEMS.sort(function(a,b){ function k(x){ var m=x.no.match(/^(N-)?(\d+)-?(\d+)?/); return x.no.indexOf('N-')===0 ? [9,+m[2],0] : [+m[2],+m[3],0]; } var A=k(a),B=k(b); return A[0]-B[0]||A[1]-B[1]; });
+var GOAL = 60;
 var KYOKA = ['国語','社会','算数','理科','生活','音楽','図画工作','家庭','体育','外国語','道徳','総合','特別活動'];
 var KLABEL = {'総合':'総合的な学習の時間','体育':'体育（保健を含む）'};
 var BUNRUI = ['授業デザイン','教材づくり','学習支援','見取り・評価','授業改善'];
-var st = {g:'kyoka', k:'all', s:'all', q:''};
-var order = [];   // いま一覧に出ている順（見開きの前後に使う）
-var cur = -1;
+var BDESC = {'授業デザイン':'単元や1時間を組み立てる','教材づくり':'ワークシート・問題・資料を作る','学習支援':'授業中に子どもを助ける','見取り・評価':'見取る・評価する・所見を書く','授業改善':'ふり返って次へ生かす'};
+var JLABEL = {ok:'採用',hold:'保留',no:'見送り','':'まだ'};
+var QUICK = ['この項目はぜひ入れたい','題をもう少し短く','教科の例を変えたい','画像の字が小さい','ほかの項目と近い'];
+var API = 'https:' + '/' + '/script.google.com/macros/s/AKfycbzfPvuv6CRhXpLqFO0wIZ0cQXzYXRbyi9YiMlihOyCa5KC-gBpma3XOQxUUFtQPDQ_v/exec';
+var KEY = 'aihack-ichiran-v1';
+var LOC = (function(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } })();
+var DB = {who:LOC.who||'', st:{}, cm:{}, seen:LOC.seen||{}};
+var PASS = LOC.k||'', busy = 0, lastLoad = '';
+var st = {g:'bunrui', k:'all', s:'all', j:'all', q:''};
+var order = [], cur = -1;
 
-function el(t, c, txt){ var e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e; }
+function save(){ localStorage.setItem(KEY, JSON.stringify({k:PASS, who:DB.who, seen:DB.seen})); }
+function nm(w){ return w==='川合'?'川合':w+'さん'; }
+/* 記録のスプレッドシートとやりとり */
+function api(body){
+  body.k=PASS; body.who=DB.who; busy++; conn();
+  return fetch(API,{method:'POST',body:JSON.stringify(body)})
+    .then(function(r){ return r.json(); })
+    .finally(function(){ busy--; conn(); });
+}
+function conn(){
+  var C=document.getElementById('conn'), T=document.getElementById('conntx');
+  C.classList.toggle('busy', busy>0);
+  C.classList.toggle('ro', !PASS); C.classList.remove('err');
+  T.innerHTML='';
+  if (busy>0){ T.textContent='記録しています…'; return; }
+  if (!PASS){ T.textContent='見るだけで開いています。「採用」やコメントには合言葉が要ります。'; var b=el('button',null,'合言葉を入れる'); b.onclick=kpOpen; T.appendChild(b); return; }
+  T.textContent=nm(DB.who)+'として開いています。押した結果とコメントは3人で共有しています'+(lastLoad?'（'+lastLoad+'に読みこみ）':'')+'。';
+}
+function connErr(msg){ var C=document.getElementById('conn'); C.classList.add('err'); document.getElementById('conntx').textContent=msg; }
+function apply(d){
+  if (!d || !d.ok){
+    if (d && d.err==='pass'){ PASS=''; save(); conn(); kpOpen(); toast('合言葉がちがいます'); }
+    else { connErr('記録とつながりませんでした。少し待ってから、もう一度押してください。'); }
+    return false;
+  }
+  DB.st=d.st||{}; DB.cm=d.cm||{};
+  var t=new Date(); lastLoad=t.getHours()+':'+('0'+t.getMinutes()).slice(-2);
+  meter(); ITEMS.forEach(refreshCard); if (cur>=0) side(true); conn();
+  return true;
+}
+function pull(){ if(!PASS) return Promise.resolve(); return api({action:'load'}).then(apply).catch(function(){ connErr('記録とつながりませんでした。通信を確かめてください。'); }); }
+function needPass(){ if (PASS && DB.who) return false; kpOpen(); return true; }
+function el(t,c,txt){ var e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e; }
+function jo(it){ return (DB.st[it.no]||{}).v||''; }
+function cms(it){ return DB.cm[it.no]||[]; }
+function unread(it){ var a=cms(it); var s=DB.seen[it.no]||0; return a.slice(s).filter(function(m){return m.w!==DB.who;}).length; }
+function now(){ var d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2); }
+function toast(t){ var T=document.getElementById('toast'); T.textContent=t; T.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){T.classList.remove('on');},1600); }
+
+function setJ(it,v){
+  if (needPass()) return;
+  var old=jo(it), keep=DB.st[it.no], nv=(old===v)?'':v;
+  if (nv) DB.st[it.no]={v:nv,by:DB.who,at:now()}; else delete DB.st[it.no];
+  meter(); refreshCard(it); if(cur>=0 && order[cur].no===it.no) side(true);
+  api({action:'setJ',no:it.no,v:nv}).then(function(d){
+    if (apply(d)) toast(nv? it.no+' を「'+JLABEL[nv]+'」にしました' : it.no+' を「まだ」にもどしました');
+    else back();
+  }).catch(function(){ back(); connErr('記録とつながりませんでした。もう一度押してください。'); });
+  function back(){ if(keep) DB.st[it.no]=keep; else delete DB.st[it.no]; meter(); refreshCard(it); if(cur>=0 && order[cur].no===it.no) side(true); }
+}
+
 function hit(it){
   if (st.s!=='all' && it.kind!==st.s) return false;
   if (st.k==='none' && it.kyoka) return false;
   if (st.k!=='all' && st.k!=='none' && it.kyoka!==st.k) return false;
-  if (st.q){ var h=(it.no+' '+it.title+' '+it.bunrui+' '+it.kyoka+' '+it.hosoku).toLowerCase(); if(h.indexOf(st.q.toLowerCase())<0) return false; }
+  if (st.j==='cm'){ if(!cms(it).length) return false; }
+  else if (st.j!=='all' && jo(it)!==(st.j==='mada'?'':st.j)) return false;
+  if (st.q){ var h=(it.no+' '+it.title+' '+it.bunrui+' '+it.kyoka+' '+it.hosoku+' '+it.shirushi).toLowerCase(); if(h.indexOf(st.q.toLowerCase())<0) return false; }
   return true;
 }
-function card(it){
-  var b=el('button','card'+(it.kind==='追加'?' add':''));
-  var t=el('div','t'); t.appendChild(el('span','no',it.no)); t.appendChild(document.createTextNode(it.title)); b.appendChild(t);
+
+function cardInner(b,it){
+  b.innerHTML='';
+  var v=jo(it);
+  b.className='card'+(it.kind==='追加'?' add':'')+(v?' s-'+v:'');
+  var o=el('button','open'); var t=el('div','t'); t.appendChild(el('span','no',it.no)); t.appendChild(document.createTextNode(it.title)); o.appendChild(t);
   var tg=el('div','tags');
-  if (it.kyoka){
-    if (it.senyo) tg.appendChild(el('span','tag k',it.kyoka+(it.hosoku?'・'+it.hosoku:'')));
-    else tg.appendChild(el('span','tag rei','例：'+it.kyoka));
-  } else tg.appendChild(el('span','tag rei','教科を問わない'));
+  if (it.kyoka){ if (it.senyo) tg.appendChild(el('span','tag k',it.kyoka+(it.hosoku?'・'+it.hosoku:''))); else tg.appendChild(el('span','tag rei','例：'+it.kyoka)); }
+  else tg.appendChild(el('span','tag rei','教科を問わない'));
   tg.appendChild(el('span','tag',it.bunrui));
   if (it.shirushi) tg.appendChild(el('span','tag',it.shirushi.replace(/\s+/g,'・')));
   if (it.kind==='追加') tg.appendChild(el('span','tag add','追加の候補'));
-  b.appendChild(tg);
-  b.onclick=function(){ openView(it.no); };
-  order.push(it);
-  return b;
+  o.appendChild(tg); o.onclick=function(){ openView(it.no); }; b.appendChild(o);
+  var a=el('div','act');
+  ['ok','hold','no'].forEach(function(k){ var s=el('button','sb '+k+(v===k?' on':''),JLABEL[k]); s.onclick=function(){ setJ(it,k); }; a.appendChild(s); });
+  var n=cms(it).length, u=unread(it);
+  var c=el('button','cm'+(n?'':' zero'), n?'コメント '+n:'コメントを書く'); if(u){ c.appendChild(el('span','new','新'+u)); }
+  c.onclick=function(){ openView(it.no, true); }; a.appendChild(c);
+  b.appendChild(a);
 }
+function refreshCard(it){ var b=document.querySelector('.card[data-no="'+it.no+'"]'); if(b) cardInner(b,it); }
+function card(it){ var b=el('div','card'); b.dataset.no=it.no; cardInner(b,it); order.push(it); return b; }
 function grid(arr){ var g=el('div','grid'); arr.forEach(function(it){ g.appendChild(card(it)); }); return g; }
-function sec(title, n){ var h=el('h2'); h.appendChild(document.createTextNode(title)); h.appendChild(el('span','n',n+'本')); return h; }
+function sec(title,n,d){ var h=el('h2'); h.appendChild(document.createTextNode(title)); if(d) h.appendChild(el('span','d',d)); h.appendChild(el('span','n',n+'本')); return h; }
+function split(L,a,f,labels){ labels.forEach(function(p){ var x=a.filter(function(it){return f(it)===p[0];}); if(x.length){ L.appendChild(el('h3',null,p[1]+'（'+x.length+'本）')); L.appendChild(grid(x)); } }); }
+
+function meter(){
+  var c={ok:0,hold:0,no:0}, cmN=0, un=0;
+  ITEMS.forEach(function(it){ var v=jo(it); if(v) c[v]++; cmN+=cms(it).length; un+=unread(it); });
+  var M=document.getElementById('meter'); M.innerHTML='';
+  var w=el('span',c.ok>GOAL?'over':''); w.appendChild(document.createTextNode('採用 ')); w.appendChild(el('b',null,c.ok)); w.appendChild(document.createTextNode(' / '+GOAL+'本'));
+  M.appendChild(w);
+  var bar=el('div','bar'+(c.ok>GOAL?' over':'')); var i=el('i'); i.style.width=Math.min(100,c.ok/GOAL*100)+'%'; bar.appendChild(i); M.appendChild(bar);
+  var m=el('span','m'); m.innerHTML='保留 <span>'+c.hold+'</span>　見送り <span>'+c.no+'</span>　まだ <span>'+(ITEMS.length-c.ok-c.hold-c.no)+'</span>　コメント <span>'+cmN+'</span>'+(un?'（新しい返事 <span style="color:#c0392b">'+un+'</span>）':'');
+  M.appendChild(m);
+  if (c.ok>GOAL) M.appendChild(el('span',null,'60本を'+(c.ok-GOAL)+'本こえています'));
+  var b=el('button','btn','採用した項目の一覧'); b.onclick=summary; M.appendChild(b);
+  // しぼるのボタンの数
+  document.querySelectorAll('[data-j]').forEach(function(x){ var k=x.dataset.j; var n=ITEMS.filter(function(it){ if(k==='all') return true; if(k==='cm') return cms(it).length>0; return jo(it)===(k==='mada'?'':k); }).length; x.querySelector('.c').textContent=n; });
+}
 
 function render(){
   document.querySelectorAll('[data-g]').forEach(function(b){ b.classList.toggle('on', b.dataset.g===st.g); });
   document.querySelectorAll('[data-s]').forEach(function(b){ b.classList.toggle('on', b.dataset.s===st.s); });
   document.querySelectorAll('[data-k]').forEach(function(b){ b.classList.toggle('on', b.dataset.k===st.k); });
+  document.querySelectorAll('[data-j]').forEach(function(b){ b.classList.toggle('on', b.dataset.j===st.j); });
+  document.querySelectorAll('[data-w]').forEach(function(b){ b.classList.toggle('on', b.dataset.w===DB.who); });
   var L=document.getElementById('list'); L.innerHTML=''; order=[];
   var A=ITEMS.filter(hit);
-  document.getElementById('cnt').textContent='いま '+A.length+' 本を表示（全'+ITEMS.length+'本）。';
   if (!A.length){ L.appendChild(el('p','empty','当てはまる項目がありません。')); return; }
-  if (st.g==='kyoka'){
-    var ks = KYOKA.slice(); ks.push('');
-    ks.forEach(function(k){
-      var a=A.filter(function(it){ return it.kyoka===k; }); if(!a.length) return;
-      if (!k){ L.appendChild(sec('教科を問わない例の項目', a.length)); L.appendChild(grid(a)); return; }
-      L.appendChild(sec(KLABEL[k]||k, a.length));
-      var s1=a.filter(function(it){return it.senyo;}), s2=a.filter(function(it){return !it.senyo;});
-      if (s1.length){ L.appendChild(el('h3',null,'この教科ならではの項目（'+s1.length+'本）')); L.appendChild(grid(s1)); }
-      if (s2.length){ L.appendChild(el('h3',null,'どの教科でも使える項目のうち、この教科を例にしたもの（'+s2.length+'本）')); L.appendChild(grid(s2)); }
-    });
-  } else if (st.g==='bunrui'){
-    BUNRUI.forEach(function(b){
-      var a=A.filter(function(it){ return it.bunrui===b; }); if(!a.length) return;
-      L.appendChild(sec(b, a.length));
-      var p=a.filter(function(it){return it.kind==='本編';}), q=a.filter(function(it){return it.kind==='追加';});
-      if (p.length){ L.appendChild(el('h3',null,'プロットの項目（'+p.length+'本）')); L.appendChild(grid(p)); }
-      if (q.length){ L.appendChild(el('h3',null,'追加の候補（'+q.length+'本）')); L.appendChild(grid(q)); }
-    });
+  var PK=[['本編','プロットの項目'],['追加','追加の候補']];
+  if (st.g==='bunrui'){
+    BUNRUI.forEach(function(b){ var a=A.filter(function(it){return it.bunrui===b;}); if(!a.length) return;
+      L.appendChild(sec(b,a.length,BDESC[b])); split(L,a,function(it){return it.kind;},PK); });
+  } else if (st.g==='kyoka'){
+    var ks=KYOKA.slice(); ks.push('');
+    ks.forEach(function(k){ var a=A.filter(function(it){return it.kyoka===k;}); if(!a.length) return;
+      if(!k){ L.appendChild(sec('教科を問わない例の項目',a.length)); L.appendChild(grid(a)); return; }
+      L.appendChild(sec(KLABEL[k]||k,a.length));
+      split(L,a,function(it){return it.senyo?1:0;},[[1,'この教科ならではの項目'],[0,'どの教科でも使える項目のうち、この教科を例にしたもの']]); });
+  } else if (st.g==='nerai'){
+    [['時短','時短','準備の時間を減らす'],['質の向上　時短','時短と質の向上の両方','早くなり、中身もよくなる'],['質の向上','質の向上','授業の中身をよくする']].forEach(function(p){
+      var a=A.filter(function(it){return it.shirushi===p[0];}); if(!a.length) return;
+      L.appendChild(sec(p[1],a.length,p[2])); L.appendChild(grid(a)); });
+  } else if (st.g==='jotai'){
+    [['ok','採用'],['hold','保留'],['','まだ'],['no','見送り']].forEach(function(p){
+      var a=A.filter(function(it){return jo(it)===p[0];}); if(!a.length) return;
+      L.appendChild(sec(p[1],a.length)); L.appendChild(grid(a)); });
   } else {
-    var p=A.filter(function(it){return it.kind==='本編';}), q=A.filter(function(it){return it.kind==='追加';});
-    if (p.length){ L.appendChild(sec('プロットの項目', p.length)); L.appendChild(grid(p)); }
-    if (q.length){ L.appendChild(sec('追加の候補', q.length)); L.appendChild(grid(q)); }
+    PK.forEach(function(p){ var a=A.filter(function(it){return it.kind===p[0];}); if(a.length){ L.appendChild(sec(p[1],a.length)); L.appendChild(grid(a)); } });
   }
 }
 
-function openView(no){
+/* 見開き */
+function openView(no, focus){
   var i=order.findIndex(function(it){return it.no===no;});
   if (i<0){ order=ITEMS.slice(); i=order.findIndex(function(it){return it.no===no;}); }
   if (i<0) return;
   cur=i; show(); if (location.hash!=='#'+no) history.pushState(null,'','#'+no);
+  if (focus) setTimeout(function(){ document.getElementById('txt').focus(); },50);
 }
 function show(){
   var it=order[cur], v=document.getElementById('view'), P=document.getElementById('pages');
   v.classList.add('on'); document.body.style.overflow='hidden';
   var T=document.getElementById('vtitle'); T.innerHTML='';
   T.appendChild(el('b',null,it.no)); T.appendChild(document.createTextNode(it.title));
-  var sub=[it.kind==='追加'?'追加の候補':'プロットの項目', it.bunrui, it.kyoka?(it.senyo?it.kyoka:'例：'+it.kyoka):'教科を問わない'];
-  T.appendChild(el('span','s',sub.join('　／　')));
+  T.appendChild(el('span','s',[it.kind==='追加'?'追加の候補':'プロットの項目', it.bunrui, it.kyoka?(it.senyo?it.kyoka:'例：'+it.kyoka):'教科を問わない'].join('　／　')));
   document.getElementById('vpos').textContent=(cur+1)+' / '+order.length;
   document.getElementById('vprev').disabled=cur<=0;
   document.getElementById('vnext').disabled=cur>=order.length-1;
   P.innerHTML=''; P.scrollTop=0;
   it.pages.forEach(function(src,j){ var im=el('img'); im.src=src; im.alt=it.no+' '+(j+1)+'ページ目'; P.appendChild(im); });
   [cur-1,cur+1].forEach(function(k){ if(order[k]) order[k].pages.forEach(function(s){ (new Image()).src=s; }); });
+  document.getElementById('txt').value=''; document.getElementById('send').disabled=true;
+  side();
+}
+function side(keepScroll){
+  var it=order[cur], v=jo(it), s=DB.st[it.no];
+  document.querySelectorAll('#side .big .sb').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+  document.getElementById('vwho').textContent = s ? (s.by+'さんが「'+JLABEL[s.v]+'」にしました（'+s.at+'）').replace('川合さん','川合') : 'まだ決めていません';
+  var H=document.getElementById('thread'); H.innerHTML='';
+  var a=cms(it);
+  if (!a.length) H.appendChild(el('div','nomsg','まだコメントはありません'));
+  var sc=H.scrollTop;
+  a.forEach(function(m){ var d=el('div','msg'+(m.w===DB.who?' me':'')); var w=el('div','w',nm(m.w)+'　'+m.at);
+    if (m.w===DB.who && PASS && m.id){ var x=el('button','del','消す'); x.onclick=function(){ delcm(it,m,x); }; w.appendChild(x); }
+    d.appendChild(w); d.appendChild(el('div','x',m.x)); H.appendChild(d); });
+  H.scrollTop = keepScroll ? sc : H.scrollHeight;
+  DB.seen[it.no]=a.length; save(); meter(); refreshCard(it);
+  document.getElementById('fhint').textContent=PASS&&DB.who ? nm(DB.who)+'として書きこみます（⌘＋Enterでも送れます）' : '書きこむには合言葉が要ります';
 }
 function closeView(){ document.getElementById('view').classList.remove('on'); document.body.style.overflow=''; cur=-1; }
 function step(d){ if(cur<0) return; var n=cur+d; if(n<0||n>=order.length) return; cur=n; show(); history.replaceState(null,'','#'+order[cur].no); }
 
-document.getElementById('vback').onclick=function(){ history.pushState(null,'',location.pathname+location.search); closeView(); };
+var sending=false;
+function send(){
+  var T=document.getElementById('txt'), B=document.getElementById('send');
+  var x=T.value.trim(); if(!x||cur<0||sending) return;
+  if (needPass()) return;
+  var it=order[cur]; sending=true; B.disabled=true; B.textContent='送っています…';
+  api({action:'comment',no:it.no,x:x}).then(function(d){
+    if (apply(d)){ T.value=''; side(); toast('書きこみました'); }
+  }).catch(function(){ connErr('送れませんでした。書いた文は残してあります。もう一度押してください。'); })
+  .finally(function(){ sending=false; B.textContent='書きこむ'; B.disabled=!T.value.trim(); });
+}
+function delcm(it,m,btn){
+  if (!btn.classList.contains('arm')){ btn.classList.add('arm'); btn.textContent='もう一度押すと消えます'; setTimeout(function(){ btn.classList.remove('arm'); btn.textContent='消す'; },3000); return; }
+  btn.disabled=true;
+  api({action:'delcm',id:m.id}).then(function(d){ if(apply(d)) toast('コメントを消しました'); }).catch(function(){ connErr('消せませんでした。もう一度押してください。'); });
+}
+/* 合言葉のキーパッド */
+var kpVal='';
+function kpOpen(){ kpVal=''; kpDraw(); document.getElementById('kppass').style.display=PASS?'none':'block'; document.getElementById('kpwho').style.display=PASS?'block':'none'; document.getElementById('kp').classList.add('on'); }
+function kpClose(){ document.getElementById('kp').classList.remove('on'); }
+function kpDraw(){ var D=document.getElementById('dots'); D.innerHTML=''; for(var i=0;i<6;i++) D.appendChild(el('i',i<kpVal.length?'f':'')); document.getElementById('kpgo').disabled=kpVal.length<6; }
+function kpKey(k){
+  if (k==='del'){ kpVal=kpVal.slice(0,-1); kpDraw(); return; }
+  if (k==='go'){ if(kpVal.length<6) return; kpTry(); return; }
+  if (kpVal.length<6){ kpVal+=k; kpDraw(); }
+}
+function kpTry(){
+  var g=document.getElementById('kpgo'); g.disabled=true; g.textContent='…';
+  var keepP=PASS; PASS=kpVal;
+  api({action:'load'}).then(function(d){
+    if (d && d.ok){ save(); apply(d); if(!DB.who){ document.getElementById('kppass').style.display='none'; document.getElementById('kpwho').style.display='block'; } else { kpClose(); toast('つながりました'); } }
+    else { PASS=keepP; var D=document.getElementById('dots'); D.classList.remove('shake'); void D.offsetWidth; D.classList.add('shake'); kpVal=''; kpDraw(); if(d&&d.err!=='pass') connErr('記録とつながりませんでした。少し待ってからもう一度入れてください。'); }
+  }).catch(function(){ PASS=keepP; kpVal=''; kpDraw(); connErr('記録とつながりませんでした。通信を確かめてください。'); })
+  .finally(function(){ g.textContent='決定'; kpDraw(); });
+}
+
+function summary(){
+  var a=ITEMS.filter(function(it){return jo(it)==='ok';});
+  document.getElementById('sumt').textContent='採用した項目　'+a.length+'本';
+  var s=''; BUNRUI.forEach(function(b){ var x=a.filter(function(it){return it.bunrui===b;}); if(!x.length) return;
+    s+='■'+b+'（'+x.length+'本）\n'; x.forEach(function(it){ s+=it.no+'　'+it.title+'\n'; }); s+='\n'; });
+  document.getElementById('sumx').textContent=s||'まだ採用した項目はありません。';
+  document.getElementById('sum').classList.add('on');
+}
+
+document.getElementById('vback').onclick=function(){ history.pushState(null,'',location.pathname+location.search); closeView(); render(); };
 document.getElementById('vprev').onclick=function(){ step(-1); };
 document.getElementById('vnext').onclick=function(){ step(1); };
 document.getElementById('vzoom').onclick=function(){ var P=document.getElementById('pages'); P.classList.toggle('zoom'); this.textContent=P.classList.contains('zoom')?'画面に合わせる':'大きく'; };
+document.querySelectorAll('#side .big .sb').forEach(function(b){ b.onclick=function(){ setJ(order[cur], b.dataset.v); }; });
+document.getElementById('txt').addEventListener('input',function(){ document.getElementById('send').disabled=!this.value.trim(); });
+document.getElementById('send').onclick=send;
+document.getElementById('sumclose').onclick=function(){ document.getElementById('sum').classList.remove('on'); };
+document.getElementById('sumcopy').onclick=function(){ navigator.clipboard.writeText(document.getElementById('sumx').textContent).then(function(){ toast('コピーしました'); }); };
+(function(){
+  var P=document.getElementById('pad');
+  ['1','2','3','4','5','6','7','8','9','del','0','go'].forEach(function(k){
+    var b=el('button',k==='del'?'s':(k==='go'?'s go':''),k==='del'?'けす':(k==='go'?'決定':k)); if(k==='go') b.id='kpgo';
+    b.onclick=function(){ kpKey(k); }; P.appendChild(b); });
+  document.getElementById('kpro').onclick=function(){ kpClose(); conn(); };
+  document.querySelectorAll('[data-ww]').forEach(function(b){ b.onclick=function(){ DB.who=b.dataset.ww; save(); kpClose(); render(); meter(); conn(); if(cur>=0) side(true); toast(nm(DB.who)+'として開きました'); }; });
+})();
 document.addEventListener('keydown',function(e){
+  if (document.getElementById('kp').classList.contains('on')){
+    if (document.getElementById('kppass').style.display!=='none'){
+      if (/^[0-9]$/.test(e.key)) kpKey(e.key); else if (e.key==='Backspace') kpKey('del'); else if (e.key==='Enter') kpKey('go');
+    }
+    if (e.key==='Escape'){ kpClose(); conn(); }
+    e.preventDefault(); return;
+  }
+  if (e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.id==='txt') send(); return; }
+  if (document.getElementById('sum').classList.contains('on')){ if(e.key==='Escape') document.getElementById('sumclose').click(); return; }
   if (cur<0) return;
   if (e.key==='ArrowRight') step(1); else if (e.key==='ArrowLeft') step(-1);
   else if (e.key==='Escape') document.getElementById('vback').click();
 });
-window.addEventListener('popstate',function(){ var h=decodeURIComponent(location.hash.slice(1)); if(h) openView(h); else closeView(); });
+window.addEventListener('popstate',function(){ var h=decodeURIComponent(location.hash.slice(1)); if(h) openView(h); else { closeView(); render(); } });
 
-// 教科のボタン
 (function(){
+  var Q=document.getElementById('quick');
+  QUICK.forEach(function(q){ var b=el('button',null,q); b.onclick=function(){ var t=document.getElementById('txt'); t.value=(t.value?t.value+'\n':'')+q; t.dispatchEvent(new Event('input')); t.focus(); }; Q.appendChild(b); });
+  var J=document.getElementById('jchips');
+  [['all','すべて'],['mada','まだ'],['ok','採用'],['hold','保留'],['no','見送り'],['cm','コメントあり']].forEach(function(p){
+    var b=el('button','chip',p[1]); b.dataset.j=p[0]; b.appendChild(el('span','c','')); b.onclick=function(){ st.j=p[0]; render(); }; J.appendChild(b); });
   var K=document.getElementById('kchips');
   function add(k,label){ var n=ITEMS.filter(function(it){ return k==='all'||(k==='none'?!it.kyoka:it.kyoka===k); }).length;
     var b=el('button','chip',label); b.dataset.k=k; b.appendChild(el('span','c',n)); b.onclick=function(){ st.k=k; render(); }; K.appendChild(b); }
   add('all','すべて'); KYOKA.forEach(function(k){ add(k,k); }); add('none','教科を問わない');
+  document.querySelectorAll('[data-w]').forEach(function(b){ b.onclick=function(){ DB.who=b.dataset.w; save(); render(); meter(); conn(); if(cur>=0) side(true); toast(nm(DB.who)+'として開いています'); }; });
+  document.querySelectorAll('[data-g]').forEach(function(b){ b.onclick=function(){ st.g=b.dataset.g; render(); }; });
+  document.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ st.s=b.dataset.s; render(); }; });
+  document.getElementById('q').addEventListener('input',function(){ st.q=this.value.trim(); render(); });
 })();
-document.querySelectorAll('[data-g]').forEach(function(b){ b.onclick=function(){ st.g=b.dataset.g; render(); }; });
-document.querySelectorAll('[data-s]').forEach(function(b){ b.onclick=function(){ st.s=b.dataset.s; render(); }; });
-document.getElementById('q').addEventListener('input',function(){ st.q=this.value.trim(); render(); });
-render();
+render(); meter(); conn();
+if (PASS) pull(); else kpOpen();
+setInterval(function(){ if(!document.hidden && busy===0 && !sending) pull(); }, 60000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden && busy===0) pull(); });
 if (location.hash.length>1) openView(decodeURIComponent(location.hash.slice(1)));
 </script>
 </body>
