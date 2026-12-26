@@ -94,6 +94,7 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
 .tag{font-size:11.5px;padding:1px 8px;border-radius:4px;background:#f0f0f0;color:#444}
 .tag.k{background:var(--acc2);color:var(--acc)}
 .tag.rei{background:#fff;border:1px dashed #9ab;color:#567}
+.tag.nao{background:#b3541e;color:#fff;font-weight:bold}
 .tag.add{background:var(--add2);color:var(--add)}
 .act{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .sb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 10px;font-size:13px;cursor:pointer;color:#444}
@@ -129,6 +130,8 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
 #thread{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .msg{border-radius:10px;padding:7px 10px;font-size:14px;background:#f3f3f3;max-width:92%}
 .msg.me{align-self:flex-end;background:var(--acc2)}
+.msg.nao,.msg.nao.me{background:#fff4ec;border:2px solid #b3541e;max-width:100%;align-self:stretch}
+.msg.nao .nl{display:inline-block;background:#b3541e;color:#fff;font-weight:bold;font-size:13px;border-radius:4px;padding:1px 9px;margin-bottom:4px}
 .msg .w{font-size:11.5px;color:var(--sub);margin-bottom:2px}
 .msg .x{white-space:pre-wrap;word-break:break-word}
 .nomsg{color:#aaa;font-size:13px;text-align:center;margin-top:20px}
@@ -319,6 +322,10 @@ function is1(it){ return it.kind==='第1章'; }
 function dn(it){ return is1(it) ? '第1章 '+it.no.slice(2) : it.no; }
 function jo(it){ return (DB.st[it.no]||{}).v||''; }
 function cms(it){ return DB.cm[it.no]||[]; }
+/* 川合のコメントのうち【直しました】で始まるもの＝指摘を受けて直した知らせ */
+var NAO='【直しました】';
+function isNao(m){ return m.w==='川合' && String(m.x).indexOf(NAO)===0; }
+function naoshi(it){ return cms(it).some(isNao); }
 function unread(it){ var a=cms(it); var s=DB.seen[it.no]||0; return a.slice(s).filter(function(m){return m.w!==DB.who;}).length; }
 function now(){ var d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2); }
 function toast(t){ var T=document.getElementById('toast'); T.textContent=t; T.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){T.classList.remove('on');},1600); }
@@ -337,11 +344,12 @@ function setJ(it,v){
 
 function hit(it){
   if (st.s!=='all' && it.kind!==st.s) return false;
-  if (is1(it) && (st.k!=='all' || (st.j!=='all' && st.j!=='cm' && st.j!=='nokori'))) return false;
+  if (is1(it) && (st.k!=='all' || (st.j!=='all' && st.j!=='cm' && st.j!=='nao' && st.j!=='nokori'))) return false;
   if (st.k==='none' && it.kyoka) return false;
   if (st.k!=='all' && st.k!=='none' && it.kyoka!==st.k) return false;
   if (st.j==='nokori'){ if (known() && jo(it)==='no') return false; }
   else if (st.j==='cm'){ if(!cms(it).length) return false; }
+  else if (st.j==='nao'){ if(!naoshi(it)) return false; }
   else if (st.j!=='all' && jo(it)!==(st.j==='mada'?'':st.j)) return false;
   if (st.q){ var h=(it.no+' '+it.title+' '+it.bunrui+' '+it.kyoka+' '+it.hosoku+' '+it.shirushi).toLowerCase(); if(h.indexOf(st.q.toLowerCase())<0) return false; }
   return true;
@@ -352,8 +360,9 @@ function cardInner(b,it){
   var v=jo(it);
   b.className='card'+(it.kind==='追加'?' add':'')+(v?' s-'+v:'');
   var o=el('button','open'); var t=el('div','t'); t.appendChild(el('span','no',dn(it))); t.appendChild(document.createTextNode(it.title)); o.appendChild(t);
-  if (is1(it)){ o.onclick=function(){ openView(it.no); }; b.appendChild(o); var a1=el('div','act'); a1.appendChild(cmBtn(it)); b.appendChild(a1); return; }
+  if (is1(it)){ if (naoshi(it)){ var t1=el('div','tags'); t1.appendChild(el('span','tag nao','直しました')); o.appendChild(t1); } o.onclick=function(){ openView(it.no); }; b.appendChild(o); var a1=el('div','act'); a1.appendChild(cmBtn(it)); b.appendChild(a1); return; }
   var tg=el('div','tags');
+  if (naoshi(it)) tg.appendChild(el('span','tag nao','直しました'));
   if (it.kyoka){ if (it.senyo) tg.appendChild(el('span','tag k',it.kyoka+(it.hosoku?'・'+it.hosoku:''))); else tg.appendChild(el('span','tag rei','例：'+it.kyoka)); }
   else tg.appendChild(el('span','tag rei','教科を問わない'));
   tg.appendChild(el('span','tag',it.bunrui));
@@ -391,7 +400,7 @@ function meter(){
   M.appendChild(m);
   var b=el('button','btn','採用した項目の一覧'); b.onclick=summary; M.appendChild(b); hh();
   // しぼるのボタンの数
-  document.querySelectorAll('[data-j]').forEach(function(x){ var k=x.dataset.j; var n=(k==='cm'?CH1.concat(ITEMS):ITEMS).filter(function(it){ if(k==='all') return true; if(k==='nokori') return jo(it)!=='no'; if(k==='cm') return cms(it).length>0; return jo(it)===(k==='mada'?'':k); }).length; x.querySelector('.c').textContent=n; });
+  document.querySelectorAll('[data-j]').forEach(function(x){ var k=x.dataset.j; var n=(k==='cm'||k==='nao'?CH1.concat(ITEMS):ITEMS).filter(function(it){ if(k==='all') return true; if(k==='nokori') return jo(it)!=='no'; if(k==='cm') return cms(it).length>0; if(k==='nao') return naoshi(it); return jo(it)===(k==='mada'?'':k); }).length; x.querySelector('.c').textContent=n; if(k==='nao') x.style.display=n?'':'none'; });
 }
 
 function render(){
@@ -468,9 +477,9 @@ function side(keepScroll){
   var a=cms(it);
   if (!a.length) H.appendChild(el('div','nomsg','まだコメントはありません'));
   var sc=H.scrollTop;
-  a.forEach(function(m){ var d=el('div','msg'+(m.w===DB.who?' me':'')); var w=el('div','w',nm(m.w)+'　'+m.at);
+  a.forEach(function(m){ var d=el('div','msg'+(m.w===DB.who?' me':'')+(isNao(m)?' nao':'')); var w=el('div','w',nm(m.w)+'　'+m.at);
     if (m.w===DB.who && PASS && m.id){ var x=el('button','del','消す'); x.onclick=function(){ delcm(it,m,x); }; w.appendChild(x); }
-    d.appendChild(w); d.appendChild(el('div','x',m.x)); H.appendChild(d); });
+    d.appendChild(w); if(isNao(m)) d.appendChild(el('div','nl','直しました')); d.appendChild(el('div','x',isNao(m)?String(m.x).slice(NAO.length).trim():m.x)); H.appendChild(d); });
   H.scrollTop = keepScroll ? sc : H.scrollHeight;
   DB.seen[it.no]=a.length; save(); meter(); refreshCard(it);
   document.getElementById('fhint').textContent=PASS&&DB.who ? nm(DB.who)+'として書きこみます（⌘＋Enterでも送れます）' : '書きこむには合言葉が要ります';
@@ -560,8 +569,8 @@ window.addEventListener('popstate',function(){ var h=decodeURIComponent(location
   var Q=document.getElementById('quick');
   QUICK.forEach(function(q){ var b=el('button',null,q); b.onclick=function(){ var t=document.getElementById('txt'); t.value=(t.value?t.value+'\n':'')+q; t.dispatchEvent(new Event('input')); t.focus(); }; Q.appendChild(b); });
   var J=document.getElementById('jchips');
-  [['nokori','残っている項目'],['mada','まだ'],['ok','採用'],['hold','保留'],['no','見送り'],['all','すべて'],['cm','コメントあり']].forEach(function(p){
-    var b=el('button','chip',p[1]); b.dataset.j=p[0]; b.appendChild(el('span','c','')); b.onclick=function(){ st.j=p[0]; render(); }; J.appendChild(b); });
+  [['nokori','残っている項目'],['mada','まだ'],['ok','採用'],['hold','保留'],['no','見送り'],['all','すべて'],['cm','コメントあり'],['nao','直しました']].forEach(function(p){
+    var b=el('button','chip',p[1]); b.dataset.j=p[0]; if(p[0]==='nao') b.style.display='none'; b.appendChild(el('span','c','')); b.onclick=function(){ st.j=p[0]; render(); }; J.appendChild(b); });
   var K=document.getElementById('kchips');
   function add(k,label){ var n=ITEMS.filter(function(it){ return k==='all'||(k==='none'?!it.kyoka:it.kyoka===k); }).length;
     var b=el('button','chip',label); b.dataset.k=k; b.appendChild(el('span','c',n)); b.onclick=function(){ st.k=k; render(); }; K.appendChild(b); }
