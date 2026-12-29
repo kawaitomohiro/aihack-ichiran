@@ -153,6 +153,34 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
 #sum button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:14px}
 @media(max-width:700px){h2{flex-wrap:wrap}h2 .d{flex-basis:100%;order:3}}
 .ch2{font-size:20px;font-weight:700;margin:44px 0 0;padding:10px 0 0;border-top:3px solid var(--ink)}
+/* 並び順の案（中身は合言葉を確かめたあとに受け取る。ここには書かない） */
+#nb{position:fixed;inset:0;background:var(--bg);z-index:18;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#nb.on{display:block}
+#nb .top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2;padding:8px 16px}
+#nb .in{max-width:820px;margin:0 auto}
+#nb .hd{display:flex;gap:10px;align-items:center}
+#nb .hd b{flex:1;font-size:17px;min-width:0}
+#nb .hd button,#nb .err button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:14px;color:var(--ink)}
+#nbtab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#nbtab:empty{display:none}
+#nbtab button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 6px;cursor:pointer;color:var(--ink);line-height:1.35;font-size:13.5px;text-wrap:balance}
+#nbtab button b{display:block;font-size:16px}
+#nbtab button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#nbbody{padding:14px 16px 80px}
+#nbbody .note{font-size:14px;color:var(--sub);margin:0 0 12px}
+#nbbody .about{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 18px 12px}
+#nbbody .about h3{font-size:14px;color:var(--acc);font-weight:bold;margin:12px 0 2px}
+#nbbody .about p,#nbbody .about ul{margin:0;font-size:16px}
+#nbbody .about ul{padding-left:1.2em}
+#nbbody .about li{margin:3px 0}
+#nbbody h2{font-size:18px}
+#nbbody ol{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#nbbody ol li{display:grid;grid-template-columns:2.4em 1fr;gap:0 10px;padding:9px 14px;border-top:1px solid #eee}
+#nbbody ol li:first-child{border-top:none}
+#nbbody ol .new{font-size:20px;font-weight:bold;color:var(--acc);line-height:1.35}
+#nbbody ol .t{font-size:16px}
+#nbbody ol .s{font-size:13px;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+#nb .err{padding:30px 0;color:var(--sub)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;z-index:40;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:.92}
 @media (max-width:900px){
@@ -243,6 +271,13 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
   <div class="hd"><b id="sumt"></b><button id="sumcopy">文字をコピー</button><button id="sumclose">閉じる</button></div>
   <pre id="sumx"></pre>
 </div></div>
+<div id="nb" role="dialog" aria-modal="true" aria-label="並び順の案">
+  <div class="top"><div class="in">
+    <div class="hd"><b>第2章　並び順の案</b><button id="nbclose">一覧へもどる</button></div>
+    <div id="nbtab"></div>
+  </div></div>
+  <div class="in" id="nbbody"></div>
+</div>
 <div id="toast"></div>
 <div id="kp"><div class="box">
   <div id="kppass">
@@ -303,7 +338,7 @@ function conn(){
 function connErr(msg){ if (!known() && !loadErr){ loadErr=true; render(); } var C=document.getElementById('conn'); C.classList.add('err'); document.getElementById('conntx').textContent=msg; }
 function apply(d){
   if (!d || !d.ok){
-    if (d && d.err==='pass'){ PASS=''; save(); conn(); kpOpen(); toast('合言葉がちがいます'); }
+    if (d && d.err==='pass'){ PASS=''; NB=null; nbHide(); save(); conn(); kpOpen(); toast('合言葉がちがいます'); }
     else { connErr('記録とつながりませんでした。少し待ってから、もう一度押してください。'); }
     return false;
   }
@@ -312,7 +347,7 @@ function apply(d){
   var t=new Date(); lastLoad=t.getHours()+':'+('0'+t.getMinutes()).slice(-2);
   if (first){ var on=cur>=0?order[cur].no:null; render();
     if (on){ cur=order.findIndex(function(it){return it.no===on;}); if (cur<0){ order=CH1.concat(ITEMS); cur=order.findIndex(function(it){return it.no===on;}); } document.getElementById('vpos').textContent=(cur+1)+' / '+order.length; } }
-  meter(); CH1.concat(ITEMS).forEach(refreshCard); if (cur>=0) side(true); conn();
+  meter(); CH1.concat(ITEMS).forEach(refreshCard); if (cur>=0) side(true); conn(); nbCheck();
   return true;
 }
 function pull(){ if(!PASS) return Promise.resolve(); return api({action:'load'}).then(apply).catch(function(){ connErr('記録とつながりませんでした。通信を確かめてください。'); }); }
@@ -398,7 +433,8 @@ function meter(){
   } else { w.textContent='第2章 '+ITEMS.length+'本'; M.appendChild(w); hh(); return; }
   var m=el('span','m'); m.innerHTML='採用 <span>'+c.ok+'</span>　保留 <span>'+c.hold+'</span>　見送り <span>'+c.no+'</span>　まだ <span>'+(ITEMS.length-c.ok-c.hold-c.no)+'</span>　コメント <span>'+cmN+'</span>'+(un?'（新しい返事 <span style="color:#c0392b">'+un+'</span>）':'');
   M.appendChild(m);
-  var b=el('button','btn','採用した項目の一覧'); b.onclick=summary; M.appendChild(b); hh();
+  var b=el('button','btn','採用した項目の一覧'); b.onclick=summary; M.appendChild(b);
+  var nbB=el('button','btn','並び順の案'); nbB.onclick=function(){ history.pushState(null,'','#narabi'); nbCheck(); }; M.appendChild(nbB); hh();
   // しぼるのボタンの数
   document.querySelectorAll('[data-j]').forEach(function(x){ var k=x.dataset.j; var n=(k==='cm'||k==='nao'?CH1.concat(ITEMS):ITEMS).filter(function(it){ if(k==='all') return true; if(k==='nokori') return jo(it)!=='no'; if(k==='cm') return cms(it).length>0; if(k==='nao') return naoshi(it); return jo(it)===(k==='mada'?'':k); }).length; x.querySelector('.c').textContent=n; if(k==='nao') x.style.display=n?'':'none'; });
 }
@@ -532,6 +568,48 @@ function summary(){
   document.getElementById('sum').classList.add('on');
 }
 
+/* 並び順の案：合言葉が合ったあとに記録の側から受け取る。端末にも残さない */
+var NB=null, nbCur=0, nbBusy=false;
+function nbHide(){ document.getElementById('nb').classList.remove('on'); document.getElementById('nbtab').innerHTML=''; document.getElementById('nbbody').innerHTML=''; if (cur<0) document.body.style.overflow=''; }
+function nbCheck(){   // アドレスが #narabi で、合言葉と名前がそろっているときだけ開く
+  var N=document.getElementById('nb');
+  if (location.hash!=='#narabi'){ if (N.classList.contains('on')) nbHide(); return; }
+  if (!PASS || !DB.who || N.classList.contains('on')) return;
+  N.classList.add('on'); N.scrollTop=0; document.body.style.overflow='hidden';
+  if (NB) nbDraw(); else nbLoad();
+}
+function nbLoad(){
+  if (nbBusy) return; nbBusy=true;
+  var Y=document.getElementById('nbbody'); Y.innerHTML=''; Y.appendChild(el('p','err','読みこんでいます…'));
+  api({action:'narabi'}).then(function(d){
+    if (d && d.err==='pass'){ apply(d); return; }
+    if (!d || !d.ok || !d.an) throw new Error('narabi');
+    NB=d.an; if (document.getElementById('nb').classList.contains('on')) nbDraw();
+  }).catch(function(){
+    Y.innerHTML=''; var p=el('div','err'); p.appendChild(el('p',null,'読みこめませんでした。通信を確かめて、もう一度押してください。'));
+    var b=el('button',null,'もう一度読みこむ'); b.onclick=nbLoad; p.appendChild(b); Y.appendChild(p);
+  }).finally(function(){ nbBusy=false; });
+}
+function nbDraw(){
+  var T=document.getElementById('nbtab'), Y=document.getElementById('nbbody'), a=NB[nbCur], n=0;
+  T.innerHTML=''; Y.innerHTML='';
+  NB.forEach(function(x,i){ var b=el('button',i===nbCur?'on':''); b.setAttribute('aria-pressed',i===nbCur); b.appendChild(el('b',null,x.an)); b.appendChild(document.createTextNode(x.na));
+    b.onclick=function(){ nbCur=i; nbDraw(); document.getElementById('nb').scrollTop=0; }; T.appendChild(b); });
+  Y.appendChild(el('p','note','どの案にするかは、まだ決まっていません。一覧の「今の番号」も変わっていません。'));
+  var A=el('div','about');
+  A.appendChild(el('h3',null,'狙い')); A.appendChild(el('p',null,a.nerai));
+  A.appendChild(el('h3',null,'合う読者')); A.appendChild(el('p',null,a.yomite));
+  A.appendChild(el('h3',null,'この順番にした理由')); var u=el('ul'); a.riyu.forEach(function(x){ u.appendChild(el('li',null,x)); }); A.appendChild(u); Y.appendChild(A);
+  function p2(x){ return ('0'+x).slice(-2); }
+  a.g.forEach(function(g){
+    var h=el('h2'); h.appendChild(document.createTextNode(g.na)); h.appendChild(el('span','n',p2(n+1)+'〜'+p2(n+g.no.length))); Y.appendChild(h);
+    var o=el('ol');
+    g.no.forEach(function(no){ n++; var it=ITEMS.find(function(x){return x.no===no;})||{title:'',bunrui:''};
+      var l=el('li'), d=el('div'); l.appendChild(el('span','new',p2(n))); d.appendChild(el('div','t',it.title));
+      var s=el('div','s'); s.appendChild(el('span',null,'今の番号 '+no)); s.appendChild(el('span',null,it.bunrui)); d.appendChild(s); l.appendChild(d); o.appendChild(l); });
+    Y.appendChild(o); });
+}
+document.getElementById('nbclose').onclick=function(){ history.pushState(null,'',location.pathname+location.search); nbHide(); };
 document.getElementById('vback').onclick=function(){ history.pushState(null,'',location.pathname+location.search); closeView(); render(); };
 document.getElementById('vprev').onclick=function(){ step(-1); };
 document.getElementById('vnext').onclick=function(){ step(1); };
@@ -547,7 +625,7 @@ document.getElementById('sumcopy').onclick=function(){ navigator.clipboard.write
     var b=el('button',k==='del'?'s':(k==='go'?'s go':''),k==='del'?'けす':(k==='go'?'決定':k)); if(k==='go') b.id='kpgo';
     b.onclick=function(){ kpKey(k); }; P.appendChild(b); });
   document.getElementById('kpro').onclick=function(){ kpClose(); conn(); };
-  document.querySelectorAll('[data-ww]').forEach(function(b){ b.onclick=function(){ DB.who=b.dataset.ww; save(); kpClose(); render(); meter(); conn(); if(cur>=0) side(true); toast(nm(DB.who)+'として開きました'); }; });
+  document.querySelectorAll('[data-ww]').forEach(function(b){ b.onclick=function(){ DB.who=b.dataset.ww; save(); kpClose(); render(); meter(); conn(); nbCheck(); if(cur>=0) side(true); toast(nm(DB.who)+'として開きました'); }; });
 })();
 document.addEventListener('keydown',function(e){
   if (document.getElementById('kp').classList.contains('on')){
@@ -559,11 +637,12 @@ document.addEventListener('keydown',function(e){
   }
   if (e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.id==='txt') send(); return; }
   if (document.getElementById('sum').classList.contains('on')){ if(e.key==='Escape') document.getElementById('sumclose').click(); return; }
+  if (document.getElementById('nb').classList.contains('on')){ if(e.key==='Escape') document.getElementById('nbclose').click(); return; }
   if (cur<0) return;
   if (e.key==='ArrowRight') step(1); else if (e.key==='ArrowLeft') step(-1);
   else if (e.key==='Escape') document.getElementById('vback').click();
 });
-window.addEventListener('popstate',function(){ var h=decodeURIComponent(location.hash.slice(1)); if(h) openView(h); else { closeView(); render(); } });
+window.addEventListener('popstate',function(){ var h=decodeURIComponent(location.hash.slice(1)); nbCheck(); if(h==='narabi'){ if(cur>=0) closeView(); if(!PASS) kpOpen(); } else if(h) openView(h); else { closeView(); render(); } });
 
 (function(){
   var Q=document.getElementById('quick');
