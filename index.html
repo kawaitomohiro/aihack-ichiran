@@ -161,11 +161,23 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
 #nb .hd{display:flex;gap:10px;align-items:center}
 #nb .hd b{flex:1;font-size:17px;min-width:0}
 #nb .hd button,#nb .err button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:14px;color:var(--ink)}
-#nbtab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#nblab{display:none;margin:8px 0 0;font-size:15px;font-weight:bold;color:#a8480f}
+#nb.ready #nblab{display:block}
+#nbtab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 #nbtab:empty{display:none}
-#nbtab button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 6px;cursor:pointer;color:var(--ink);line-height:1.35;font-size:13.5px;text-wrap:balance}
-#nbtab button b{display:block;font-size:16px}
-#nbtab button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#nbtab button{border:2px solid #c65a16;background:#fff6ee;border-radius:12px;padding:8px 6px;cursor:pointer;color:var(--ink);line-height:1.35;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 2px 0 #c65a16}
+#nbtab button b{font-size:20px;color:#a8480f}
+#nbtab button .na{flex:1;text-wrap:balance}
+#nbtab button .go{font-size:13px;font-weight:bold;background:#c65a16;color:#fff;border-radius:999px;padding:2px 12px;white-space:nowrap}
+#nbtab button.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:none}
+#nbtab button.on b{color:#fff}
+#nbtab button.on .go{background:#fff;color:var(--acc)}
+#nbnext{display:grid;gap:10px;margin:30px 0 0}
+#nbnext button,#nbin{border:2px solid #c65a16;background:#fff6ee;color:#a8480f;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:bold;cursor:pointer;text-align:left;width:100%;line-height:1.5}
+#nbin{display:flex;gap:6px 14px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+#nbin .x{flex:1 1 260px}
+#nbin .x span{display:block;font-size:14px;font-weight:normal;color:var(--ink)}
+#nbin .go{background:#c65a16;color:#fff;border-radius:999px;padding:6px 18px;white-space:nowrap}
 #nbbody{padding:14px 16px 80px}
 #nbbody .note{font-size:14px;color:var(--sub);margin:0 0 12px}
 #nbbody .about{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 18px 12px}
@@ -274,6 +286,7 @@ h3{font-size:14px;color:var(--sub);margin:12px 0 6px;font-weight:normal}
 <div id="nb" role="dialog" aria-modal="true" aria-label="並び順の案">
   <div class="top"><div class="in">
     <div class="hd"><b>第2章　並び順の案</b><button id="nbclose">一覧へもどる</button></div>
+    <div id="nblab">3つの案があります。押して見比べてください</div>
     <div id="nbtab"></div>
   </div></div>
   <div class="in" id="nbbody"></div>
@@ -434,7 +447,7 @@ function meter(){
   var m=el('span','m'); m.innerHTML='採用 <span>'+c.ok+'</span>　保留 <span>'+c.hold+'</span>　見送り <span>'+c.no+'</span>　まだ <span>'+(ITEMS.length-c.ok-c.hold-c.no)+'</span>　コメント <span>'+cmN+'</span>'+(un?'（新しい返事 <span style="color:#c0392b">'+un+'</span>）':'');
   M.appendChild(m);
   var b=el('button','btn','採用した項目の一覧'); b.onclick=summary; M.appendChild(b);
-  var nbB=el('button','btn','並び順の案'); nbB.onclick=function(){ history.pushState(null,'','#narabi'); nbCheck(); }; M.appendChild(nbB); hh();
+  var nbB=el('button','btn','並び順の案'); nbB.onclick=nbGo; M.appendChild(nbB); hh();
   // しぼるのボタンの数
   document.querySelectorAll('[data-j]').forEach(function(x){ var k=x.dataset.j; var n=(k==='cm'||k==='nao'?CH1.concat(ITEMS):ITEMS).filter(function(it){ if(k==='all') return true; if(k==='nokori') return jo(it)!=='no'; if(k==='cm') return cms(it).length>0; if(k==='nao') return naoshi(it); return jo(it)===(k==='mada'?'':k); }).length; x.querySelector('.c').textContent=n; if(k==='nao') x.style.display=n?'':'none'; });
 }
@@ -448,6 +461,7 @@ function render(){
   var kk=st.k; document.querySelectorAll('[data-k]').forEach(function(b){ st.k=b.dataset.k; b.querySelector('.c').textContent=ITEMS.filter(hit).length; }); st.k=kk;   // 教科の数は、いま並ぶ中の数
   var L=document.getElementById('list'); L.innerHTML=''; order=[];
   if (PASS && !known() && !loadErr){ L.appendChild(el('p','empty','読みこんでいます…')); return; }
+  if (known() && PASS) L.appendChild(nbEntry());
   var A=ITEMS.filter(hit);
   var A1=CH1.filter(function(it){ return st.s==='all' && hit(it); });   // 教科や採用でしぼっているときは出さない（hit が見る）
   if (A1.length){ L.appendChild(sec('第1章　ＡＩを味方にする授業づくりの考え方',A1.length,'読んでいただく章です。採用・見送りは選ばなくてかまいません')); L.appendChild(grid(A1)); }
@@ -570,7 +584,7 @@ function summary(){
 
 /* 並び順の案：合言葉が合ったあとに記録の側から受け取る。端末にも残さない */
 var NB=null, nbCur=0, nbBusy=false;
-function nbHide(){ document.getElementById('nb').classList.remove('on'); document.getElementById('nbtab').innerHTML=''; document.getElementById('nbbody').innerHTML=''; if (cur<0) document.body.style.overflow=''; }
+function nbHide(){ document.getElementById('nb').classList.remove('on','ready'); document.getElementById('nbtab').innerHTML=''; document.getElementById('nbbody').innerHTML=''; if (cur<0) document.body.style.overflow=''; }
 function nbCheck(){   // アドレスが #narabi で、合言葉と名前がそろっているときだけ開く
   var N=document.getElementById('nb');
   if (location.hash!=='#narabi'){ if (N.classList.contains('on')) nbHide(); return; }
@@ -578,6 +592,8 @@ function nbCheck(){   // アドレスが #narabi で、合言葉と名前がそ�
   N.classList.add('on'); N.scrollTop=0; document.body.style.overflow='hidden';
   if (NB) nbDraw(); else nbLoad();
 }
+function nbGo(){ history.pushState(null,'','#narabi'); nbCheck(); }
+function nbEntry(){ var b=el('button'), x=el('span','x','第2章の並び順の案が3つあります'); b.id='nbin'; x.appendChild(el('span',null,'目次の形で見比べられます')); b.appendChild(x); b.appendChild(el('span','go','3つの案を見る')); b.onclick=nbGo; return b; }
 function nbLoad(){
   if (nbBusy) return; nbBusy=true;
   var Y=document.getElementById('nbbody'); Y.innerHTML=''; Y.appendChild(el('p','err','読みこんでいます…'));
@@ -592,9 +608,10 @@ function nbLoad(){
 }
 function nbDraw(){
   var T=document.getElementById('nbtab'), Y=document.getElementById('nbbody'), a=NB[nbCur], n=0;
-  T.innerHTML=''; Y.innerHTML='';
-  NB.forEach(function(x,i){ var b=el('button',i===nbCur?'on':''); b.setAttribute('aria-pressed',i===nbCur); b.appendChild(el('b',null,x.an)); b.appendChild(document.createTextNode(x.na));
-    b.onclick=function(){ nbCur=i; nbDraw(); document.getElementById('nb').scrollTop=0; }; T.appendChild(b); });
+  T.innerHTML=''; Y.innerHTML=''; document.getElementById('nb').classList.add('ready');
+  function pick(i){ nbCur=i; nbDraw(); document.getElementById('nb').scrollTop=0; }
+  NB.forEach(function(x,i){ var b=el('button',i===nbCur?'on':''); b.setAttribute('aria-pressed',i===nbCur); b.appendChild(el('b',null,x.an)); b.appendChild(el('span','na',x.na)); b.appendChild(el('span','go',i===nbCur?'表示中':'見る'));
+    b.onclick=function(){ pick(i); }; T.appendChild(b); });
   Y.appendChild(el('p','note','どの案にするかは、まだ決まっていません。一覧の「今の番号」も変わっていません。'));
   var A=el('div','about');
   A.appendChild(el('h3',null,'狙い')); A.appendChild(el('p',null,a.nerai));
@@ -608,6 +625,8 @@ function nbDraw(){
       var l=el('li'), d=el('div'); l.appendChild(el('span','new',p2(n))); d.appendChild(el('div','t',it.title));
       var s=el('div','s'); s.appendChild(el('span',null,'今の番号 '+no)); s.appendChild(el('span',null,it.bunrui)); d.appendChild(s); l.appendChild(d); o.appendChild(l); });
     Y.appendChild(o); });
+  var X=el('div'); X.id='nbnext';
+  NB.forEach(function(x,i){ if(i===nbCur) return; var b=el('button',null,x.an+'「'+x.na+'」を見る　→'); b.onclick=function(){ pick(i); }; X.appendChild(b); }); Y.appendChild(X);
 }
 document.getElementById('nbclose').onclick=function(){ history.pushState(null,'',location.pathname+location.search); nbHide(); };
 document.getElementById('vback').onclick=function(){ history.pushState(null,'',location.pathname+location.search); closeView(); render(); };
